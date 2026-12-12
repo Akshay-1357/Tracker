@@ -262,6 +262,18 @@ button:disabled{opacity:.32}
 .bars i{position:absolute;width:100%;border-top:1px dashed var(--text);pointer-events:none}
 #undo{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:200}
 #undo[hidden]{display:none}
+.saved-meals .card-title-row{margin-bottom:10px;gap:8px}
+.saved-meals .link-btn{color:var(--accent-strong);padding:8px 0}
+.saved-meals .list-row{gap:10px;border-top:1px solid var(--card-border-soft);padding:15px 0}
+.saved-meals .list-row-main{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.saved-meals .lr-sub{margin-top:4px;text-wrap:balance}
+.saved-meals .lr-icon-btn{flex:none;width:38px;height:38px;color:var(--text-secondary)}
+.saved-meals .chip{flex:none;padding:0 13px;min-height:38px;background:var(--accent-soft);color:var(--accent-soft-text);border:0;font-weight:600}
+.saved-meals .stat-sub{border-top:1px solid var(--card-border-soft);margin:0;padding:14px 0 2px;color:var(--text-secondary);font-size:13px}
+@media(max-width:360px){
+  .saved-meals .list-row{gap:6px}
+  .saved-meals .chip{padding:0 9px}
+}
 </style>
 </head>
 <body>

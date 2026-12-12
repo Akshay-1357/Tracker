@@ -127,9 +127,9 @@ function historyHTML(){
     <div class="stat-sub">${target?`Target ${target} ${metrics[metric]} · Met on ${logged.filter(v=>v>=target).length}/${logged.length} logged day${logged.length===1?'':'s'}`:'Set a target in Settings'}</div></div>`;
 }
 function mealsHTML(){
-  return `<div class="card"><div class="card-title-row"><strong>Saved meals</strong><button class="link-btn" onclick="mealForm()">+ New meal</button></div>
+  return `<div class="card saved-meals"><div class="card-title-row"><strong>Saved meals</strong><button class="link-btn" onclick="mealForm()">+ New meal</button></div>
     ${DB.meals.map((m,i)=>`<div class="list-row"><div class="list-row-main"><div class="lr-title">${wtEsc(m.name)}</div><div class="lr-sub">${m.calories} kcal · ${m.protein}g protein</div></div>
-    <button class="lr-icon-btn" onclick="mealForm(${i})">${ICONS.edit}</button><button class="chip" onclick="addMeal(${i})">+ Today</button></div>`).join('')}
+    <button class="lr-icon-btn" aria-label="Edit ${wtEsc(m.name)}" onclick="mealForm(${i})">${ICONS.edit}</button><button class="chip" aria-label="Add ${wtEsc(m.name)} to today" onclick="addMeal(${i})">+ Today</button></div>`).join('')}
     <div class="stat-sub">${DB.nutrition.find(n=>n.date===todayStr())?.calories??'—'} kcal today</div>
     <button class="link-btn" onclick="repeatFood()">Repeat yesterday’s nutrition</button></div>`;
 }
@@ -138,7 +138,7 @@ function mealForm(i=-1){
   openSheet(`<div class="sheet-header"><h2>Meal template</h2><button class="sheet-close" onclick="closeSheet()">×</button></div>
     ${['name','calories','protein','fiber'].map(k=>`<div class="field"><label>${capitalize(k)} ${metrics[k]||''}</label><input id="meal-${k}" type="${k==='name'?'text':'number'}" value="${wtEsc(m[k])}"></div>`).join('')}
     <button class="btn btn-primary" onclick="saveMeal(${i})">Save meal</button>
-    ${i>=0?`<button class="btn" onclick="rememberDeletion();DB.meals.splice(${i},1);saveDB();closeSheet();render()">Delete meal</button>`:''}`);
+    ${i>=0?`<button class="btn btn-danger-outline" style="margin-top:12px" onclick="rememberDeletion();DB.meals.splice(${i},1);saveDB();closeSheet();render()">Delete meal</button>`:''}`);
 }
 function saveMeal(i){
   const m={name:byId('meal-name').value.trim()};
