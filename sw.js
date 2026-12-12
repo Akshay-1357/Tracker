@@ -1,36 +1,28 @@
-const CACHE_NAME = 'ledger-cache-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE='fit-'+self.registration.scope+'-v1.1';
+const assets=['./','./index.html','./journal.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const urls=assets.map(path=>new URL(path,self.registration.scope).href);
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-  );
-  self.skipWaiting();
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));
+    await self.skipWaiting();
+  })());
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    for(const key of await caches.keys()){
+      if(key.startsWith('fit-'+self.registration.scope+'-')&&key!==CACHE)await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
 });
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return networkResponse;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+self.addEventListener('fetch',event=>{
+  const url=new URL(event.request.url);
+  url.search='';
+  if(event.request.method!=='GET'||!urls.includes(url.href))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    return (await cache.match(url.href))||fetch(event.request);
+  })());
 });

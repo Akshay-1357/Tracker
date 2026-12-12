@@ -5,9 +5,9 @@ A minimal, mobile-first web app for tracking a lean bulk: gym workouts, nutritio
 ## Features
 
 - **Today** — today's weight, workout status, calorie/protein/water/sleep progress, and a 7-day weight trend, with one-tap quick-add buttons.
-- **Workout** — six-day push/pull/legs split (Push A/B, Pull A/B, Legs A/B). Each exercise shows your previous performance, personal best, and a suggested next target. Sets log with steppers, "repeat last set," and one-tap add.
-- **Progress** — body tab (weight chart, 7-day average, measurements) and strength tab (progression charts for nine tracked lifts).
-- **Nutrition** — daily calories, protein, water, fiber, and sleep against your targets.
+- **Workout** — six-day push/pull/legs split (Push A/B, Pull A/B, Legs A/B). Each exercise shows your previous performance, personal best, and a suggested next target. Open the calendar to view or edit past days. Tap an exercise for its history and rep range. Partial sets autosave. Resume from Today or tap Finish to clear the shortcut. The optional rest timer runs for 60, 90, 120 or 180 seconds.
+- **Progress** — body tab (weight chart, 7-day average, measurements, photo comparison) and strength tab (charts for planned and logged exercises, including custom lifts).
+- **Nutrition** — save meals and add them to today with one tap. Track calories, protein, water, fiber, sleep and manual steps over 7 or 30 days. Missing values are excluded from averages. Older records may contain zeroes for fields left blank by the previous app.
 - **Running** — distance, time, pace (auto-calculated), walk breaks, difficulty, and notes, with a distance trend chart.
 - **Monthly check-in** — every four weeks, log weight, measurements, three progress photos, biggest improvement, weakest area, and next month's goal.
 - **Editable workout plans** — add or remove exercises from any day, and choose which day(s) a new exercise belongs to.
@@ -16,7 +16,7 @@ A minimal, mobile-first web app for tracking a lean bulk: gym workouts, nutritio
 
 ## Data storage
 
-All data is stored locally on your device using **IndexedDB** — nothing is sent to a server, and no account or login is required. Data does **not** sync across devices; if you use the app on two phones, they'll have independent data. Use **More → Settings → Export data** periodically to download a JSON backup.
+All data is stored locally on your device using **IndexedDB** — nothing is sent to a server, and no account or login is required. Data does **not** sync across devices; if you use the app on two phones, they'll have independent data. Use **More → Settings → Export JSON** periodically to download a backup. It includes photos, settings, workouts, unfinished sets and meals. Store it privately. **Import backup** validates the file and asks before replacing all current records. Excel is a report and cannot be restored. Excel export needs the external spreadsheet library to load online.
 
 ## Running it locally
 
@@ -45,7 +45,8 @@ If you redeploy an update, remove the home screen icon and re-add it to pick up 
 ## File structure
 
 ```
-index.html      the entire app — markup, styles, and logic
+index.html      app shell, styles, storage, and core screens
+journal.js      calendar, drafts, timer, history, meals, editing, and backups
 manifest.json   PWA metadata (name, icons, theme color)
 sw.js           service worker for offline caching
 icon-192.png    home screen icon (small)
@@ -54,7 +55,9 @@ icon-512.png    home screen icon (large)
 
 ## Customizing
 
-- **Daily targets** (calories, protein, water): More → Settings.
+- **Daily targets** appear in More → Settings. Steps and fiber targets are optional.
 - **Workout plans**: More → Exercise plans, or add exercises on the fly from the Workout tab.
-- **Tracked lifts on the Strength chart**: edit the `STRENGTH_EXERCISES` array near the top of the `<script>` in `index.html`.
+- **Tracked lifts** appear automatically when added to a plan or logged.
 - **Colors**: edit the CSS custom properties (`--bg`, `--accent`, etc.) at the top of `index.html`.
+
+For a new offline release, bump the cache version in `sw.js` whenever the app shell changes. Reopen the app online to fetch the update, then reload. Keep the same site address and browser profile to access existing records.
