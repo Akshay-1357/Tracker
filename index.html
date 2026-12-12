@@ -992,37 +992,34 @@ function renderProgress(){
 function setProgressTab(t){ progressTab=t; render(); }
 
 /* ---- Workouts analysis ---- */
-function workoutVolume(ex){
-  return ex.sets.reduce((sum,s)=> sum + (s.weight||0)*(s.reps||0), 0);
-}
 function renderWorkoutsAnalysis(){
   const workouts = [...DB.workouts].sort((a,b)=>a.date.localeCompare(b.date));
   if(!workouts.length){
     return `
-      <div class="card">${emptyState('No workouts logged yet', 'Log sessions in the Workout tab to see volume trends and a full breakdown here.')}</div>
+      <div class="card">${emptyState('No workouts logged yet', 'Log sessions in the Workout tab to see maximum weight trends and a full breakdown here.')}</div>
     `;
   }
   const totalSets = workouts.reduce((s,w)=>s + w.exercises.reduce((s2,e)=>s2+e.sets.length,0), 0);
-  const totalVolume = workouts.reduce((s,w)=>s + w.exercises.reduce((s2,e)=>s2+workoutVolume(e),0), 0);
-
-  const volumePoints = workouts.map(w=>({
-    date: w.date,
-    value: Math.round(w.exercises.reduce((s,e)=>s+workoutVolume(e),0))
-  }));
-
   const byType = {};
-  workouts.forEach(w=>{ byType[w.type] = (byType[w.type]||0) + 1; });
-
-  const exerciseTotals = {};
-  workouts.forEach(w=>{
-    w.exercises.forEach(e=>{
-      if(!exerciseTotals[e.name]) exerciseTotals[e.name] = {volume:0, sessions:0, sets:0};
-      exerciseTotals[e.name].volume += workoutVolume(e);
-      exerciseTotals[e.name].sessions += 1;
-      exerciseTotals[e.name].sets += e.sets.length;
-    });
-  });
-  const exerciseList = Object.entries(exerciseTotals).sort((a,b)=>b[1].volume-a[1].volume);
+  const exerciseTotals = new Map();
+  const peaks = workouts.map(w=>{
+    byType[w.type] = (byType[w.type]||0)+1;
+    let best = null;
+    for(const e of w.exercises){
+      const stats = exerciseTotals.get(e.name) || {max:0, sessions:0, sets:0};
+      stats.sessions++;
+      stats.sets += e.sets.length;
+      for(const set of e.sets){
+        const weight = Number(set.weight);
+        stats.max = Math.max(stats.max, weight);
+        if(!best || weight>best.value) best = {value:weight, name:e.name};
+      }
+      exerciseTotals.set(e.name,stats);
+    }
+    return {date:w.date, type:w.type, ...best};
+  }).filter(p=>Number.isFinite(p.value));
+  const maxWeight = peaks.reduce((max,p)=>Math.max(max,p.value),0);
+  const exerciseList = [...exerciseTotals].sort((a,b)=>b[1].max-a[1].max);
 
   return `
     <div class="card">
@@ -1030,13 +1027,23 @@ function renderWorkoutsAnalysis(){
       <div class="stat-grid">
         <div class="stat-box"><div class="stat-label">Sessions</div><div class="stat-value">${workouts.length}</div></div>
         <div class="stat-box"><div class="stat-label">Sets logged</div><div class="stat-value">${totalSets}</div></div>
-        <div class="stat-box" style="grid-column:1/-1;"><div class="stat-label">Total volume (weight × reps, all-time)</div><div class="stat-value">${totalVolume.toLocaleString()}<span class="unit">kg</span></div></div>
+        <div class="stat-box" style="grid-column:1/-1;"><div class="stat-label">Heaviest lift overall</div><div class="stat-value">${maxWeight.toLocaleString()}<span class="unit">kg</span></div></div>
       </div>
     </div>
 
     <div class="card">
-      <p class="card-title">Volume per session</p>
-      ${volumePoints.length>=2 ? lineChart(volumePoints, 'kg') : `<div class="stat-sub">Log one more session to see a trend.</div>`}
+      <p class="card-title">Max weight per workout</p>
+      ${peaks.length>=2 ? lineChart(peaks, 'kg') : ''}
+      ${peaks.length ? `<div class="stat-sub">Latest · ${peaks.at(-1).value} kg · ${wtEsc(peaks.at(-1).name)}</div>
+      <details style="margin-top:10px"><summary>Workout history</summary>
+        ${peaks.slice().reverse().map(p=>`
+          <div class="list-row">
+            <div class="list-row-main"><div class="lr-title">${wtEsc(p.name)}</div>
+              <div class="lr-sub">${p.date} · ${wtEsc(p.type)}</div>
+            </div>
+            <strong>${p.value} kg</strong>
+          </div>`).join('')}
+      </details>` : 'No sets logged yet.'}
     </div>
 
     <div class="card">
@@ -1050,14 +1057,14 @@ function renderWorkoutsAnalysis(){
     </div>
 
     <div class="card">
-      <p class="card-title">Volume by exercise</p>
+      <p class="card-title">Heaviest lift by exercise</p>
       ${exerciseList.map(([name,d])=>`
         <div class="list-row" style="padding:8px 0; border-bottom:1px solid var(--card-border-soft);">
           <div class="list-row-main">
             <div class="lr-title" style="font-weight:500; font-size:13.5px;">${wtEsc(name)}</div>
             <div class="lr-sub">${d.sessions} session${d.sessions===1?'':'s'} · ${d.sets} sets</div>
           </div>
-          <div class="stat-sub" style="text-align:right; color:var(--text); font-weight:600;">${Math.round(d.volume).toLocaleString()}kg</div>
+          <div class="stat-sub" style="text-align:right; color:var(--text); font-weight:600;">${d.max.toLocaleString()}kg</div>
         </div>
       `).join('')}
     </div>

@@ -1,4 +1,4 @@
-const CACHE='fit-'+self.registration.scope+'-v1.1';
+const CACHE='fit-'+self.registration.scope+'-v1.1.1';
 const assets=['./','./index.html','./journal.js','./manifest.json','./icon-192.png','./icon-512.png'];
 const urls=assets.map(path=>new URL(path,self.registration.scope).href);
 
