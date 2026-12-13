@@ -516,7 +516,13 @@ function renderNav(){
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">
         <path d="M3 4v16h18M7 14l4-4 3 3 7-8M15 5h6v6"/>
       </svg>`},
-    {id:'more', icon:'&#9776;', label:'More'}
+    {id:'more', label:'More', icon:`
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block">
+        <rect x="3" y="3" width="7" height="7" rx="2"/>
+        <rect x="14" y="3" width="7" height="7" rx="2"/>
+        <rect x="3" y="14" width="7" height="7" rx="2"/>
+        <rect x="14" y="14" width="7" height="7" rx="2"/>
+      </svg>`}
   ];
   nav.innerHTML = items.map(it => `
     <button class="nav-item ${route.tab===it.id?'active':''}" onclick="go('${it.id}')">
