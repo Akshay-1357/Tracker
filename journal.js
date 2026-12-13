@@ -197,7 +197,7 @@ function exportBackup(){
   const date=todayStr();
   const blob=new Blob([JSON.stringify({version:1,data:{...DB,lastBackup:date}})],{type:'application/json'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='Fit-'+date+'.json';a.click();
+  a.href=URL.createObjectURL(blob);a.download='FORM-'+date+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   DB.lastBackup=date;saveDB();render();
 }
@@ -248,7 +248,7 @@ async function importBackup(input){
   if(!file)return;
   let data;
   try{data=validateBackup(JSON.parse(await file.text()))}
-  catch{return alert('Invalid Fit JSON backup. Your data is unchanged.')}
+  catch{return alert('Invalid FORM JSON backup. Your data is unchanged.')}
   if(!confirm(`Replace all local records and settings with this backup (${data.workouts.length} workouts, ${data.nutrition.length} nutrition entries)? Export your current data first if needed.`))return;
   document.body.inert=true;
   try{

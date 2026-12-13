@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
-<title>Fit — Fitness Journal</title>
+<title>FORM — Fitness Journal</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#FAF6E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1C1C1A" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Fit">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="FORM">
+<link rel="apple-touch-icon" href="form-192.png">
+<link rel="icon" href="form-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,7 @@ input,select,textarea{font-family:inherit;}
 
 .topbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:18px 18px 8px; display:flex; align-items:center; justify-content:space-between;}
 .topbar h1{font-size:20px; font-weight:600; margin:0; letter-spacing:-0.01em;}
+.topbar .brand{display:flex;align-items:center;gap:5px;font-weight:750;letter-spacing:.1em;}
 .topbar .date-label{font-size:13px; color:var(--text-secondary); margin-top:2px;}
 .icon-btn{
   width:38px;height:38px;border-radius:50%; border:1px solid var(--card-border); background:var(--bg-elevated);
@@ -455,7 +456,7 @@ function render(){
 
 function renderTopbar(){
   const tb = document.getElementById('topbar');
-  const titles = { today:'Fit', workout:'Workout', progress:'Progress', more:'More' };
+  const titles = { today:'FORM', workout:'Workout', progress:'Progress', more:'More' };
   let title = titles[route.tab];
   let showBack = false;
   if(route.tab==='more' && route.sub){
@@ -467,7 +468,7 @@ function renderTopbar(){
   tb.innerHTML = `
     <div>
       ${showBack ? `<button class="back-btn" style="margin-bottom:6px" onclick="navBack()">${ICONS.back}</button>` : ''}
-      <h1>${title}</h1>
+      <h1${route.tab==='today'?' class="brand"':''}>${route.tab==='today'?'<svg aria-hidden="true" width="28" height="28" viewBox="10 10 80 80" fill="var(--accent)"><path d="M32 23 80 23 72 37 29 37ZM27 44 67 44 59 58 40 58 36 77 20 77Z"/></svg>':''}${title}</h1>
       ${route.tab==='today' && !showBack ? `<div class="date-label">${dateLabel}</div>` : ''}
     </div>
     <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">${currentIsDark() ? ICONS.sun : ICONS.moon}</button>
@@ -1116,7 +1117,7 @@ function exportWorkoutsCSV(){
       });
     });
   });
-  downloadCSV('fit-workouts.csv', rows);
+  downloadCSV('FORM-workouts.csv', rows);
 }
 function exportWorkoutsExcel(){
   if(!window.XLSX)return alert('Excel export needs a connection. JSON backup is available offline in Settings.');
@@ -1131,7 +1132,7 @@ function exportWorkoutsExcel(){
   const ws = XLSX.utils.aoa_to_sheet(rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Workouts');
-  XLSX.writeFile(wb, 'fit-workouts.xlsx');
+  XLSX.writeFile(wb, 'FORM-workouts.xlsx');
 }
 
 /* ---- Running analysis ---- */
@@ -1193,7 +1194,7 @@ function exportRunsCSV(){
   [...DB.runs].sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{
     rows.push([r.date, r.distance, r.time, r.pace, r.walkBreaks||0, r.difficulty??'', (r.notes||'').replace(/\n/g,' ')]);
   });
-  downloadCSV('fit-runs.csv', rows);
+  downloadCSV('FORM-runs.csv', rows);
 }
 function exportRunsExcel(){
   if(!window.XLSX)return alert('Excel export needs a connection. JSON backup is available offline in Settings.');
@@ -1204,7 +1205,7 @@ function exportRunsExcel(){
   const ws = XLSX.utils.aoa_to_sheet(rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Runs');
-  XLSX.writeFile(wb, 'fit-runs.xlsx');
+  XLSX.writeFile(wb, 'FORM-runs.xlsx');
 }
 
 /* ---- Shared CSV helper ---- */
@@ -1600,7 +1601,7 @@ function exportAllDataExcel(){
   [...DB.checkins].sort((a,b)=>a.date.localeCompare(b.date)).forEach(c=>checkinRows.push([c.date, c.weight??'', c.waist??'', c.arm??'', c.forearm??'', c.chest??'', c.thigh??'', c.improvement||'', c.weakness||'', c.goal||'']));
   addSheet(checkinRows, 'Monthly Check-ins');
 
-  XLSX.writeFile(wb, 'fit-all-data.xlsx');
+  XLSX.writeFile(wb, 'FORM-all-data.xlsx');
 }
 function resetData(){
   if(!confirm('This will permanently erase all logged data. Continue?')) return;

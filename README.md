@@ -1,4 +1,4 @@
-# Fit — Fitness Journal
+# FORM — Fitness Journal
 
 A minimal, mobile-first web app for tracking a lean bulk: gym workouts, nutrition, body measurements, and running. Built to be opened, updated in under two minutes, and closed.
 
@@ -51,8 +51,8 @@ rotation.js     PPL plan, next workout and mobile set logging
 journal.js      calendar, drafts, timer, history, meals, editing, and backups
 manifest.json   PWA metadata (name, icons, theme color)
 sw.js           service worker for offline caching
-icon-192.png    home screen icon (small)
-icon-512.png    home screen icon (large)
+form-192.png    home screen icon (small)
+form-512.png    home screen icon (large)
 ```
 
 ## Customizing

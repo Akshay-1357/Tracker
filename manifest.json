@@ -1,6 +1,6 @@
 {
-  "name": "Fit — Fitness Journal",
-  "short_name": "Fit",
+  "name": "FORM — Fitness Journal",
+  "short_name": "FORM",
   "description": "A minimal fitness journal for lean bulk, workouts, nutrition and running.",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,7 +9,7 @@
   "background_color": "#FAF6E8",
   "theme_color": "#FAF6E8",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "form-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "form-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
