@@ -503,8 +503,18 @@ function renderNav(){
   const nav = document.getElementById('bottomnav');
   const items = [
     {id:'today', icon:'&#8962;', label:'Today'},
-    {id:'workout', icon:'&#128170;', label:'Workout'},
-    {id:'progress', icon:'&#128200;', label:'Progress'},
+    {id:'workout', label:'Workout', icon:`
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:block">
+        <g transform="rotate(-45 12 12)">
+          <rect x="3" y="6" width="4" height="12" rx="1.5"/>
+          <rect x="17" y="6" width="4" height="12" rx="1.5"/>
+          <path d="M7 12h10M1 10v4M23 10v4"/>
+        </g>
+      </svg>`},
+    {id:'progress', label:'Progress', icon:`
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">
+        <path d="M3 4v16h18M7 14l4-4 3 3 7-8M15 5h6v6"/>
+      </svg>`},
     {id:'more', icon:'&#9776;', label:'More'}
   ];
   nav.innerHTML = items.map(it => `
