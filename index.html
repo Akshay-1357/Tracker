@@ -212,13 +212,60 @@ input,select,textarea{font-family:inherit;}
 
 .checkin-card{border:1px solid var(--card-border); border-radius:var(--radius-md); padding:14px; margin-bottom:10px; background:var(--bg-elevated);}
 
+/* Rotating workout */
+.session-overview .card-title-row{gap:8px;margin-bottom:10px}
+.session-overview strong{display:block;line-height:1.4}
+.session-overview .btn{margin-top:14px}
+.session-overview .link-btn,.lift-card .link-btn,.session-tools .link-btn{color:var(--accent-strong);min-height:34px}
+.session-overview .wt-date{width:135px;flex-shrink:0}
+.session-status,.session-help,.lift-cue,.session-line{font-size:12.5px;color:var(--text-secondary);line-height:1.5}
+.session-choice{display:block;cursor:pointer;width:100%;background:transparent;color:var(--text);font-size:clamp(15px,4.5vw,19px);letter-spacing:-.02em;font-weight:700;border:none;padding:5px 0}
+.session-choice option{background:var(--bg-elevated)}
+.session-overview progress{appearance:none;display:block;border:0;border-radius:10px;height:7px;width:100%;overflow:hidden;background:var(--card-border-soft);margin:12px 0 5px}
+.session-overview progress::-webkit-progress-bar{background:var(--card-border-soft)}
+.session-overview progress::-webkit-progress-value{background:var(--accent)}
+.session-overview progress::-moz-progress-bar{background:var(--accent)}
+.session-line,.session-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.session-line button{flex-shrink:0}
+.session-overview .link-btn{font-size:12.5px}
+.session-overview .session-status{min-width:0}
+.session-overview .btn{line-height:1.35}
+.session-tools .stat-sub{color:var(--text-secondary)}
+.wt .wt-ex .link-btn{color:var(--accent-strong);text-align:left;overflow-wrap:anywhere;padding:0}
+.wt .wt-goal{font-size:11px;color:var(--text-secondary)}
+.session-tools{margin:0 0 12px}
+.session-tools .chip-row{flex-wrap:wrap;gap:5px}
+.session-tools .chip{padding:8px 10px;font-size:12px}
+.session-help{text-align:center;margin:10px 0 18px}
+.lift-card{border-radius:var(--radius-md);border:1px solid var(--card-border);background:var(--bg-elevated);margin-bottom:10px;overflow:hidden}
+.lift-card summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;line-height:1.35;font-weight:600;padding:14px;list-style:none}
+.lift-card summary::-webkit-details-marker{display:none}
+.lift-card summary:after{content:'›';font-size:20px;color:var(--text-secondary)}
+.lift-card[open] summary:after{transform:rotate(90deg)}
+.lift-card summary>span:first-child{overflow-wrap:anywhere}
+.lift-card small,.wt-goal{display:block;color:var(--accent-strong);font-size:13px;font-weight:600;margin-top:4px}
+.lift-count{margin-left:auto;padding:5px 9px;background:var(--accent-soft);color:var(--accent-soft-text);border-radius:8px;white-space:nowrap;font-size:13px}
+.lift-count.complete{background:var(--success-soft);color:var(--success)}
+.lift-body{padding:0 14px 14px}
+.lift-cue{padding-bottom:8px}
+.set-line{display:grid;grid-template-columns:32px 1fr 1fr;gap:8px;align-items:center;text-align:center;margin:6px 0;font-size:13px}
+.set-line.set-labels{color:var(--text-secondary);font-size:12px}
+.set-line .wt-in,.lift-notes{border:1px solid var(--card-border);border-radius:9px;color:var(--text);background:var(--bg);width:100%;min-width:0;font-size:16px;padding:10px 4px}
+.lift-notes{font-size:14px;padding:9px 10px}
+.finish{margin-top:12px}
+.finish:disabled{opacity:.6}
+#work-calendar{padding:14px 16px}
+#work-calendar summary{cursor:pointer;font-size:14px;font-weight:600}
+#calendar{margin-top:16px}
+@media(max-width:360px){
+  .session-overview{padding:12px}
+  .session-tools .chip{padding:8px 6px}
+  .session-choice{font-size:14px}
+  .session-line{flex-wrap:wrap}
+}
+
 /* Workout: Excel-style day tables */
-.wt-hint{font-size:11.5px; color:var(--text-faint); margin:0 2px 14px; line-height:1.5;}
-.wt-hint b{color:var(--text-secondary); font-weight:600;}
 .wt-card{background:var(--bg-elevated); border:1px solid var(--card-border); border-radius:var(--radius-md); margin-bottom:16px; overflow:hidden; scroll-margin-top:72px;}
-.wt-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-bottom:1px solid var(--card-border);}
-.wt-title{font-size:15.5px; font-weight:700;}
-.wt-sub-title{font-size:11.5px; color:var(--text-faint); margin-top:2px;}
 .wt-date{border:1px solid var(--card-border); background:var(--bg); color:var(--text); border-radius:8px; padding:7px 8px; font-size:13px; font-weight:600; min-width:0;}
 .wt-date:focus{outline:none; border-color:var(--accent);}
 .wt-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
@@ -341,23 +388,20 @@ const DEFAULT_DB = () => ({
   checkins: [],
   restDays: [], meals: [], drafts: [], ranges: [], restUntil: 0,
   settings: { calorieTarget: 2800, proteinTarget: 180, waterTarget: 3000, sleepTarget: 8, stepsTarget: 0, fiberTarget: 0, theme: 'system', unit: 'kg' },
-  plans: {
-    'Push A': ['Incline Barbell Press', 'Flat DB Bench Press', 'Overhead Press', 'Lateral Raise', 'Triceps Pushdown'],
-    'Pull A': ['Pull-ups', 'Barbell Row', 'Lat Pulldown', 'Face Pull', 'DB Curl'],
-    'Legs A': ['Squat', 'RDL', 'Leg Press', 'Leg Curl', 'Calf Raise'],
-    'Push B': ['DB Bench Press', 'Incline DB Press', 'Arnold Press', 'Cable Fly', 'Overhead Triceps Extension'],
-    'Pull B': ['Lat Pulldown', 'Seated Cable Row', 'DB Row', 'Rear Delt Fly', 'Hammer Curl'],
-    'Legs B': ['Squat', 'RDL', 'Walking Lunge', 'Leg Extension', 'Seated Calf Raise']
-  }
+  rotationVersion: 1,
+  plans: rotationPlans()
 });
 
-const STRENGTH_EXERCISES = ['Incline Barbell Press','DB Bench Press','Pull-ups','Lat Pulldown','Barbell Row','Squat','RDL','DB Curl','Hammer Curl'];
+const STRENGTH_EXERCISES = ['Low-Incline DB Press','Neutral-Grip Lat Pulldown','Seated Cable Row','Leg Press','DB Romanian Deadlift'];
 
 async function loadDB(){
   try{
     const res = await window.storage.get(STORAGE_KEY, false);
     DB = res ? JSON.parse(res.value) : DEFAULT_DB();
-    DB = { ...DEFAULT_DB(), ...DB, settings:{...DEFAULT_DB().settings, ...(DB.settings||{})}, plans:{...DEFAULT_DB().plans, ...(DB.plans||{})} };
+    const defaults = DEFAULT_DB();
+    DB = { ...defaults, ...DB, settings:{...defaults.settings, ...DB.settings}, plans:{...defaults.plans, ...DB.plans},
+      rotationVersion: DB.rotationVersion };
+    upgradePlans(DB);
   }catch(e){
     byId('content').textContent='Unable to open local records. Reload to retry. No records were replaced.';
     throw e;
@@ -445,6 +489,11 @@ function navBack(){
   route.sub = null; render();
 }
 function go(tab, sub, params){
+  if(tab==='workout' && !params?.type){
+    selectedDay=todayStr();
+    month=selectedDay.slice(0,7);
+    calendarOpen=false;
+  }
   route = { tab, sub: sub||null, params: params||{} };
   render();
   window.scrollTo(0,0);
@@ -469,7 +518,10 @@ function renderNav(){
 function renderContent(){
   const c = document.getElementById('content');
   if(route.tab==='today') c.innerHTML = renderToday();
-  else if(route.tab==='workout') c.innerHTML = renderWorkout();
+  else if(route.tab==='workout'){
+    c.innerHTML = renderWorkout();
+    updateSessionProgress(route.params.type);
+  }
   else if(route.tab==='progress') c.innerHTML = renderProgress();
   else if(route.tab==='more'){
     if(!route.sub) c.innerHTML = renderMoreMenu();
@@ -492,7 +544,6 @@ function renderToday(){
   const wEntry = DB.weights.find(w=>w.date===today);
   const lastWeight = DB.weights.length ? DB.weights[DB.weights.length-1] : null;
   const nEntry = DB.nutrition.find(n=>n.date===today);
-  const wo = DB.workouts.find(w=>w.date===today);
 
   const last7 = getLast7Weights();
   const trendSvg = weightSparkline(last7);
@@ -524,34 +575,7 @@ function renderToday(){
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title-row">
-        <p class="card-title">Today's workout</p>
-      </div>
-      ${resumeButton()}
-      ${wo ? `
-        <div class="list-row">
-          <div class="list-row-main">
-            <div class="lr-title">${wo.type}</div>
-            <div class="lr-sub">${wo.exercises.length} exercises logged</div>
-          </div>
-          <span class="badge badge-success">Done</span>
-        </div>
-      ` : DB.restDays.some(r=>r.date===today) ? `
-        <div class="list-row">
-          <div class="list-row-main">
-            <div class="lr-title">Rest day</div>
-            <div class="lr-sub">Recovery logged</div>
-          </div>
-          <span class="badge">&#9749;</span>
-        </div>
-      ` : `
-        <div class="empty-state" style="padding:14px 0;">
-          <div class="es-body">Nothing logged yet today.</div>
-        </div>
-        <button class="btn btn-primary" onclick="chooseDay(todayStr())">Log a workout</button>
-      `}
-    </div>
+    ${todayWorkout()}
 
     <div class="card">
       <div class="card-title-row"><p class="card-title">Nutrition</p><button class="link-btn" onclick="go('more','nutrition')">Meals & history</button></div>
@@ -614,14 +638,14 @@ let workoutState = { exercises:{}, dates:{}, cols:{}, loaded:{} };
 function wtEsc(s){
   return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function wtType(ti){ return Object.keys(DB.plans)[ti]; }
+function wtType(ti){ return sessionTypes[ti]; }
 
 function wtLoad(type){
-  const date = workoutState.dates[type] || (workoutState.dates[type] = selectedDay);
+  const date = workoutState.dates[type] = selectedDay;
   const key = type + '|' + date;
   if(workoutState.loaded[type] === key && workoutState.exercises[type]) return;
-  const planNames = DB.plans[type] || [];
   const existing = DB.drafts.find(w=>w.date===date && w.type===type) || DB.workouts.find(w=>w.date===date && w.type===type);
+  const planNames = existing?.legacy && DB.previousPlans ? DB.previousPlans[type] : DB.plans[type];
   const rows = planNames.map(name=>{
     const saved = existing?.exercises.find(e=>e.name===name);
     return saved ? JSON.parse(JSON.stringify(saved)) : { name, sets:[], notes:'' };
@@ -647,23 +671,24 @@ function wtTotal(type){
 function wtFmt(n){ return n ? n.toLocaleString('en-GB') : ''; }
 
 function renderWorkout(){
-  const types = Object.keys(DB.plans);
-  types.forEach(wtLoad);
+  route.params.type ||= sessionForDay(selectedDay);
+  const type = route.params.type;
+  const ti = sessionTypes.indexOf(type);
+  wtLoad(type);
   const recent = getRecentWorkouts(5);
-
+  const table = DB.settings.workoutTable;
+  const draft = DB.drafts.some(d=>d.date===selectedDay && d.type===type);
+  const logged = DB.workouts.some(w=>w.date===selectedDay && w.type===type);
   return `
     <details id="work-calendar" class="card" ${calendarOpen?'open':''} ontoggle="calendarOpen=this.open"><summary id="calendar-label">Workout calendar · ${fmtDate(selectedDay)}</summary><div id="calendar">${calendarHTML()}</div></details>
-    ${timerHTML()}
-    <div class="chip-row" style="margin:14px 0;">
-      ${types.map((ty,i)=>`<button class="chip" onclick="wtJump('wt-${i}')">${wtEsc(ty)}</button>`).join('')}
-      <button class="chip" onclick="wtJump('wt-rest')">Rest Day</button>
+    ${sessionHeader(type, selectedDay)}
+    <div class="session-tools">
+      ${timerHTML()}
+      <button class="link-btn" onclick="DB.settings.workoutTable=!DB.settings.workoutTable;saveDB();render()">${table?'Cards':'Table'}</button>
     </div>
-    <p class="wt-hint">Greyed numbers are your last session. Tap a <b>Last</b> cell to copy it into the row. Press <b>Enter</b> to move down a column. Tap an exercise for history and rep ranges. Finish clears the resume shortcut. Sets save automatically.</p>
-
-    ${types.map((ty,i)=>renderDayTable(ty,i)).join('')}
-
-    <div id="wt-rest">${renderRestDayLog()}</div>
-
+    ${table ? renderDayTable(type,ti) : renderLifts(type,ti)}
+    <button class="btn btn-primary finish" id="finish-${ti}" ${draft?'':'disabled'} onclick="finishDraft(${ti})">${logged && !draft ? 'Completed' : 'Finish '+rotation[type].label}</button>
+    <p class="session-help">Sets autosave. Finish to advance. Rest days keep your place.</p>
     ${recent.length ? `
       <p class="section-label">Recent sessions</p>
       ${recent.map(w=>`
@@ -671,7 +696,7 @@ function renderWorkout(){
           <div class="swipe-content">
             <div class="list-row">
               <div class="list-row-main">
-                <div class="lr-title">${wtEsc(w.type)}</div>
+                <button class="link-btn" onclick="chooseDay('${w.date}','${w.type}')">${rotation[w.type].label}</button>
                 <div class="lr-sub">${fmtDate(w.date)} · ${w.exercises.length} exercises</div>
               </div>
               <div class="lr-actions">
@@ -695,9 +720,9 @@ function renderDayTable(type, ti){
   const subHead = Array.from({length:n},()=>`<th class="wt-sub">kg</th><th class="wt-sub">reps</th>`).join('');
 
   const body = rows.map((ex,ri)=>{
-    const prev = getPrevExerciseSets(ex.name, date);
+    const prev = getPrevExerciseSets(ex.name, date, type);
     const pb = getPB(ex.name);
-    const tg = suggestNextTarget(ex.name, date);
+    const tg = suggestNextTarget(ex.name, date, type);
     const cells = Array.from({length:n},(_,si)=>{
       const s = ex.sets[si] || {};
       const p = prev?.sets[si] || {};
@@ -713,13 +738,13 @@ function renderDayTable(type, ti){
     }).join('');
     return `
       <tr>
-        <td class="wt-ex"><span class="wt-rn">${ri+1}</span><button class="link-btn" onclick="exerciseDetails(${ti},${ri})">${wtEsc(ex.name)}</button></td>
+        <td class="wt-ex"><span class="wt-rn">${ri+1}</span><button class="link-btn" onclick="exerciseDetails(${ti},${ri})">${wtEsc(ex.name)}</button><div class="wt-goal">${prescription(type,ex.name)}</div></td>
         ${cells}
         <td class="wt-calc" id="wt-vol-${ti}-${ri}">${wtFmt(wtVolume(ex))}</td>
         <td class="wt-info wt-last ${prev?'clickable':''}" ${prev?`onclick="wtCopyLast(${ti},${ri})" title="Tap to copy last session"`:''}>
           ${prev ? `${prev.sets.map(s=>s.weight+'×'+s.reps).join(' · ')}<span class="wt-d">${fmtDate(prev.date)}</span>` : '—'}
         </td>
-        <td class="wt-info">${tg ? tg.weight+'×'+tg.reps : '—'}</td>
+        <td class="wt-info">${tg ? targetLabel(tg) : '—'}</td>
         <td class="wt-info">${pb ? pb.weight+'×'+pb.reps : '—'}</td>
         <td><input class="wt-in wt-note" type="text" autocomplete="off" data-t="${ti}" data-r="${ri}" data-c="note"
               placeholder="Notes" value="${wtEsc(ex.notes||'')}" oninput="wtNote(${ti},${ri},this.value)"></td>
@@ -729,13 +754,6 @@ function renderDayTable(type, ti){
 
   return `
     <div class="wt-card" id="wt-${ti}">
-      <div class="wt-head">
-        <div>
-          <div class="wt-title">${wtEsc(type)}</div>
-          <div class="wt-sub-title">${rows.length} exercises</div>
-        </div>
-        <input type="date" class="wt-date" value="${date}" max="${todayStr()}" onchange="wtSetDate(${ti},this.value)">
-      </div>
       <div class="wt-scroll">
         <table class="wt">
           <thead>
@@ -768,42 +786,13 @@ function renderDayTable(type, ti){
         <button class="btn btn-sm" onclick="wtAddRow(${ti})">${ICONS.plus} Exercise</button>
         <button class="btn btn-sm" onclick="wtAddCol(${ti})">${ICONS.plus} Set</button>
         <button class="btn btn-sm" onclick="wtDelCol(${ti})">&minus; Set</button>
-        <button class="link-btn" id="finish-${ti}" style="display:${DB.drafts.some(d=>d.date===date&&d.type===type)?'inline':'none'}" onclick="finishDraft(${ti})">Finish</button>
         <span class="wt-saved" id="wt-saved-${ti}">${isSaved ? 'Saved ✓' : ''}</span>
       </div>
     </div>`;
 }
 
-function renderRestDayLog(){
-  const today = todayStr();
-  const alreadyLogged = DB.restDays.some(r=>r.date===today);
-  const recent = [...DB.restDays].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
-  return `
-    <div class="card" style="text-align:center; padding:26px 18px;">
-      <div style="font-size:28px; margin-bottom:10px;">&#9749;</div>
-      <p class="card-title" style="margin-bottom:6px;">${alreadyLogged ? "Today's a rest day" : 'Rest day'}</p>
-      <div class="stat-sub" style="margin-bottom:18px;">Recovery counts too — logging it keeps your history and streaks accurate.</div>
-      ${alreadyLogged
-        ? `<button class="btn btn-danger-outline" onclick="unmarkRestDay('${today}')">Undo rest day</button>`
-        : `<button class="btn btn-primary" onclick="markRestDay()">Mark today as rest day</button>`}
-    </div>
-    ${recent.length ? `
-      <p class="section-label">Recent rest days</p>
-      ${recent.map(r=>`
-        <div class="swipe-item">
-          <div class="swipe-content">
-            <div class="list-row">
-              <div class="lr-title">${fmtDate(r.date)}</div>
-              <button class="lr-icon-btn" onclick="unmarkRestDay('${r.date}')">${ICONS.trash}</button>
-            </div>
-          </div>
-        </div>
-      `).join('')}
-    ` : ''}
-  `;
-}
 function markRestDay(today=todayStr()){
-  if(DB.workouts.some(w=>w.date===today))return alert('A workout is already logged for this day.');
+  if([...DB.workouts,...DB.drafts].some(w=>w.date===today))return alert('A workout is already logged for this day.');
   if(!DB.restDays.some(r=>r.date===today)) DB.restDays.push({id:uid(), date:today});
   saveDB(); render();
 }
@@ -816,9 +805,10 @@ function unmarkRestDay(date){
 function getRecentWorkouts(n){
   return [...DB.workouts].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,n);
 }
-function getPrevExerciseSets(name, excludeDate){
+function getPrevExerciseSets(name, excludeDate, type){
   const logs = DB.workouts
-    .filter(w => w.date < (excludeDate||'9999') )
+    .filter(w => w.date < (excludeDate||'9999') && (!type || w.type === type)
+      && (w.finished || !DB.drafts.some(d=>d.date===w.date && d.type===w.type)))
     .sort((a,b)=>b.date.localeCompare(a.date));
   for(const w of logs){
     const ex = w.exercises.find(e=>e.name===name);
@@ -836,29 +826,34 @@ function getPB(name){
   });
   return best;
 }
-function suggestNextTarget(name, excludeDate){
-  const prev = getPrevExerciseSets(name, excludeDate);
-  if(!prev || !prev.sets.length) return null;
-  const weight=Math.max(...prev.sets.map(s=>s.weight));
-  const reps=Math.min(...prev.sets.filter(s=>s.weight===weight).map(s=>s.reps));
-  const {low,high}=repRange(name);
-  if(reps>=high && weight>0)return {weight:round1(weight+2.5),reps:low};
-  return {weight,reps:reps+1};
+function suggestNextTarget(name, excludeDate, type){
+  const prev = getPrevExerciseSets(name, excludeDate, type);
+  if(!prev) return null;
+  const weight = Math.max(...prev.sets.map(s=>s.weight));
+  const reps = Math.min(...prev.sets.filter(s=>s.weight===weight).map(s=>s.reps));
+  const {low,high} = repRange(name);
+  const goal = type ? plannedSets(type,name) : prev.sets.length;
+  if(weight>0 && prev.sets.length >= goal && prev.sets.slice(0,goal).every(s=>s.weight===weight && s.reps>=high)){
+    return {weight, reps:low, increase:true};
+  }
+  return {weight,reps:Math.min(high,reps+1)};
 }
 
-/* ---- table interactions ---- */
-function wtJump(id){
-  const el = document.getElementById(id);
-  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
-}
 function wtRerender(ti){
-  const el = document.getElementById('wt-'+ti);
-  if(!el){ render(); return; }
-  const sc = el.querySelector('.wt-scroll');
-  const left = sc ? sc.scrollLeft : 0;
-  el.outerHTML = renderDayTable(wtType(ti), ti);
-  const sc2 = document.getElementById('wt-'+ti).querySelector('.wt-scroll');
-  if(sc2) sc2.scrollLeft = left;
+  const el = byId('wt-'+ti);
+  if(!el) return render();
+  const type = wtType(ti);
+  const table = el.querySelector('.wt-scroll');
+  if(table){
+    const left = table.scrollLeft;
+    el.outerHTML = renderDayTable(type, ti);
+    byId('wt-'+ti).querySelector('.wt-scroll').scrollLeft = left;
+  }else{
+    const expanded = [...el.querySelectorAll('details[open]')].map(card=>card.id);
+    el.outerHTML = renderLifts(type, ti);
+    for(const id of expanded) if(byId(id)) byId(id).open = true;
+  }
+  updateSessionProgress(type);
 }
 function wtSet(ti, ri, si, field, el){
   const type = wtType(ti);
@@ -887,34 +882,46 @@ function wtUpdateCalc(ti, ri){
 function wtPersist(ti){
   const type = wtType(ti);
   const date = workoutState.dates[type];
-  DB.drafts=DB.drafts.filter(d=>d.type!==type||d.date!==date);
+  const idx = DB.workouts.findIndex(w=>w.date===date && w.type===type);
+  const previous = DB.workouts[idx];
+  const oldDraft = DB.drafts.find(d=>d.type===type && d.date===date);
+  const legacy = !!(previous?.legacy || oldDraft?.legacy);
+  DB.drafts=DB.drafts.filter(d=>d!==oldDraft);
   const rows=workoutState.exercises[type].filter(e=>e.notes||e.sets.some(s=>s.weight!==''||s.reps!==''));
-  if(rows.length) DB.drafts.push({date,type,exercises:structuredClone(rows)});
-  if(byId('finish-'+ti))byId('finish-'+ti).style.display=rows.length?'inline':'none';
+  if(rows.length) DB.drafts.push({date,type,legacy,exercises:structuredClone(rows)});
+  const finish = byId('finish-'+ti);
+  if(finish){
+    finish.disabled = !rows.length;
+    finish.textContent = 'Finish ' + rotation[type].label;
+  }
+  updateSessionProgress(type);
   const exercises = workoutState.exercises[type].map(e=>({
     name: e.name,
     notes: e.notes || '',
     sets: e.sets
-      .filter(s=>s.weight!=='' && s.reps!=='')
+      .filter(completeSet)
       .map(s=>({ weight:Number(s.weight)||0, reps:Number(s.reps)||0, rir:(s.rir===''||s.rir==null)?null:Number(s.rir) }))
   })).filter(e=>e.sets.length>0);
 
-  const idx = DB.workouts.findIndex(w=>w.date===date && w.type===type);
   if(!exercises.length){
     if(idx>=0) DB.workouts.splice(idx,1);
   } else {
-    const entry = { id: idx>=0 ? DB.workouts[idx].id : uid(), date, type, exercises };
+    const entry = { ...previous, id: previous?.id || uid(), date, type, legacy, exercises };
     if(idx>=0) DB.workouts[idx] = entry; else DB.workouts.push(entry);
   }
-  if(exercises.length) DB.restDays=DB.restDays.filter(r=>r.date!==date);
+  if(rows.length) DB.restDays=DB.restDays.filter(r=>r.date!==date);
+  if(byId('session-status')){
+    byId('session-status').textContent = rows.length ? 'In progress' : 'Ready';
+    byId('rest-option').innerHTML = [...DB.workouts,...DB.drafts].some(w=>w.date===date) ? '' : restButton(date);
+  }
   saveDB();
   refreshCalendar();
   const badge = document.getElementById('wt-saved-'+ti);
   if(badge) badge.textContent = exercises.length ? 'Saved ✓' : '';
 }
-function wtSetDate(ti, val){
-  if(!val||val>todayStr())return wtRerender(ti);
-  chooseDay(val,wtType(ti));
+function wtSetDate(val){
+  if(!val||val>todayStr())return render();
+  chooseDay(val);
 }
 function wtAddRow(ti){
   openAddExerciseSheet(wtType(ti), true);
@@ -951,7 +958,7 @@ function wtDelCol(ti){
 function wtCopyLast(ti, ri){
   const type = wtType(ti);
   const ex = workoutState.exercises[type][ri];
-  const prev = getPrevExerciseSets(ex.name, workoutState.dates[type]);
+  const prev = getPrevExerciseSets(ex.name, workoutState.dates[type], type);
   if(!prev) return;
   const hasData = ex.sets.some(s=>s.weight!=='' || s.reps!=='');
   if(hasData && !confirm(`Replace the sets in ${ex.name} with last session's?`)) return;
@@ -969,6 +976,7 @@ function deleteWorkout(id){
     workoutState.loaded[w.type]=null;
     DB.drafts=DB.drafts.filter(d=>d.date!==w.date||d.type!==w.type);
   }
+  if(route.tab==='workout') route.params.type = sessionForDay(selectedDay);
   saveDB(); render();
 }
 
@@ -978,6 +986,13 @@ document.addEventListener('keydown', e=>{
   if(!el.classList || !el.classList.contains('wt-in')) return;
   if(e.key!=='Enter' && e.key!=='ArrowDown' && e.key!=='ArrowUp') return;
   e.preventDefault();
+  if(el.closest('.lift-card')){
+    const inputs = [...el.closest('.lift-card').querySelectorAll('.wt-in')];
+    const i = inputs.indexOf(el);
+    const next = inputs[i+(e.key==='Enter'?1:e.key==='ArrowUp'?-2:2)];
+    if(next) next.focus(); else el.blur();
+    return;
+  }
   const dir = e.key==='ArrowUp' ? -1 : 1;
   const next = document.querySelector(
     `.wt-in[data-t="${el.dataset.t}"][data-r="${Number(el.dataset.r)+dir}"][data-c="${el.dataset.c}"]`
@@ -1051,7 +1066,7 @@ function renderWorkoutsAnalysis(){
         ${peaks.slice().reverse().map(p=>`
           <div class="list-row">
             <div class="list-row-main"><div class="lr-title">${wtEsc(p.name)}</div>
-              <div class="lr-sub">${p.date} · ${wtEsc(p.type)}</div>
+              <div class="lr-sub">${p.date} · ${rotation[p.type].label}</div>
             </div>
             <strong>${p.value} kg</strong>
           </div>`).join('')}
@@ -1062,7 +1077,7 @@ function renderWorkoutsAnalysis(){
       <p class="card-title">Sessions by day type</p>
       ${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([type,count])=>`
         <div class="list-row" style="padding:7px 0; border-bottom:1px solid var(--card-border-soft);">
-          <div class="lr-title" style="font-weight:500; font-size:13.5px;">${type}</div>
+          <div class="lr-title" style="font-weight:500; font-size:13.5px;">${rotation[type].label}</div>
           <div class="stat-sub">${count} session${count===1?'':'s'}</div>
         </div>
       `).join('')}
@@ -1087,7 +1102,7 @@ function exportWorkoutsCSV(){
   [...DB.workouts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(w=>{
     w.exercises.forEach(e=>{
       e.sets.forEach((s,i)=>{
-        rows.push([w.date, w.type, e.name, i+1, s.weight, s.reps, s.rir??'', (e.notes||'').replace(/\n/g,' ')]);
+        rows.push([w.date, rotation[w.type].label, e.name, i+1, s.weight, s.reps, s.rir??'', (e.notes||'').replace(/\n/g,' ')]);
       });
     });
   });
@@ -1099,7 +1114,7 @@ function exportWorkoutsExcel(){
   [...DB.workouts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(w=>{
     w.exercises.forEach(e=>{
       e.sets.forEach((s,i)=>{
-        rows.push([w.date, w.type, e.name, i+1, s.weight, s.reps, s.rir??'', e.notes||'']);
+        rows.push([w.date, rotation[w.type].label, e.name, i+1, s.weight, s.reps, s.rir??'', e.notes||'']);
       });
     });
   });
@@ -1441,17 +1456,19 @@ function deleteCheckin(id){
 
 /* ---- Exercises page ---- */
 function renderExercisesPage(){
-  return Object.keys(DB.plans).map(type=>`
+  const previous = DB.previousPlans ? `<details class="card"><summary>Previous plans</summary>
+    ${sessionTypes.map(type=>`<p><strong>${type}</strong><br>${DB.previousPlans[type].map(wtEsc).join(' · ')}</p>`).join('')}</details>` : '';
+  return sessionTypes.map(type=>`
     <div class="card">
-      <div class="card-title-row"><p class="card-title">${type}</p><button class="link-btn" onclick="addPlanExercise('${type}')">+ Add</button></div>
+      <div class="card-title-row"><p class="card-title">${sessionName(type)}</p><button class="link-btn" onclick="addPlanExercise('${type}')">+ Add</button></div>
       ${DB.plans[type].map((name,i)=>`
         <div class="list-row" style="padding:8px 0; border-bottom:1px solid var(--card-border-soft);">
-          <div class="lr-title" style="font-weight:500; font-size:14px;">${wtEsc(name)}</div>
+          <div class="lr-title" style="font-weight:500; font-size:14px;">${wtEsc(name)}<div class="wt-goal">${prescription(type,name)}</div></div>
           <button class="lr-icon-btn" onclick="removePlanExercise('${type}',${i})">${ICONS.trash}</button>
         </div>
       `).join('')}
     </div>
-  `).join('');
+  `).join('') + previous;
 }
 function addPlanExercise(type){
   openAddExerciseSheet(type, false);
@@ -1472,7 +1489,7 @@ function openAddExerciseSheet(currentType, alsoAddToSession){
     <div class="field">
       <label>Add to these days</label>
       <div class="chip-row" style="flex-wrap:wrap;">
-        ${types.map(t=>`<button class="chip ae-day-chip ${t===currentType?'active':''}" data-day="${t}" onclick="toggleAeDay(this)">${t}</button>`).join('')}
+        ${types.map(t=>`<button class="chip ae-day-chip ${t===currentType?'active':''}" data-day="${t}" onclick="toggleAeDay(this)">${rotation[t].label}</button>`).join('')}
       </div>
     </div>
     <button class="btn btn-primary" onclick="confirmAddExercise('${currentType}', ${alsoAddToSession})">Add exercise</button>
@@ -1556,7 +1573,7 @@ function exportAllDataExcel(){
   const workoutRows = [['Date','Day Type','Exercise','Set #','Weight (kg)','Reps','RIR','Notes']];
   [...DB.workouts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(w=>{
     w.exercises.forEach(e=>{
-      e.sets.forEach((s,i)=>workoutRows.push([w.date, w.type, e.name, i+1, s.weight, s.reps, s.rir??'', e.notes||'']));
+      e.sets.forEach((s,i)=>workoutRows.push([w.date, rotation[w.type].label, e.name, i+1, s.weight, s.reps, s.rir??'', e.notes||'']));
     });
   });
   addSheet(workoutRows, 'Workouts');
@@ -1808,6 +1825,7 @@ function saveCheckin(){
 /* ============ INIT ============ */
 </script>
 <button hidden id="undo" class="chip active" onclick="undoDelete()">Undo deletion</button>
+<script src="./rotation.js"></script>
 <script src="./journal.js"></script>
 <script>
 async function init(){
@@ -1819,6 +1837,7 @@ async function init(){
       selectedDay=todayStr();
       month=selectedDay.slice(0,7);
       workoutState.dates={};
+      if(route.tab==='workout') route.params={};
     }
     currentDay=todayStr();
     render();

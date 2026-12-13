@@ -1,5 +1,5 @@
-const CACHE='fit-'+self.registration.scope+'-v1.1.2';
-const assets=['./','./index.html','./journal.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE='fit-'+self.registration.scope+'-v1.2.0';
+const assets=['./','./index.html','./journal.js','./rotation.js','./manifest.json','./icon-192.png','./icon-512.png'];
 const urls=assets.map(path=>new URL(path,self.registration.scope).href);
 
 self.addEventListener('install',event=>{

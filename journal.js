@@ -38,38 +38,37 @@ function calendarHTML(){
     ${'<span></span>'.repeat((start.getDay()+6)%7)}
     ${Array.from({length:days},(_,i)=>{
       const date=month+'-'+String(i+1).padStart(2,'0');
-      const names=dates.filter(w=>w.date===date).map(w=>w.type);
+      const names=dates.filter(w=>w.date===date).map(w=>rotation[w.type].label);
       const label=names.length?names[0]+(names.length>1?' +':''):DB.restDays.some(r=>r.date===date)?'Rest':'';
       return `<button class="${names.length?'trained':''}" aria-pressed="${date===selectedDay}" ${date>todayStr()?'disabled':''} onclick="chooseDay('${date}')">${i+1}<small>${label}</small></button>`;
     }).join('')}</div>
     <div class="card-title-row"><strong>${fmtDate(selectedDay)}</strong>
     <button class="link-btn" onclick="chooseDay(todayStr())">Today</button></div>
-    ${sessions.map(w=>`<div class="list-row"><button class="link-btn" onclick="wtJump('wt-${Object.keys(DB.plans).indexOf(w.type)}')">${w.type} · ${w.exercises.length} exercise${w.exercises.length===1?'':'s'} · Edit</button><button class="lr-icon-btn" onclick="deleteWorkout('${w.id}')">${ICONS.trash}</button></div>`).join('') ||
-    `<button class="link-btn" onclick="${rest?`unmarkRestDay('${selectedDay}')`:'markRestDay(selectedDay)'}">${rest?'Rest day · Undo':'Unlogged · Mark rest day'}</button>`}
-    <div class="stat-sub">Choose a session below to log for ${selectedDay}.</div>`;
+    ${sessions.map(w=>`<div class="list-row"><button class="link-btn" onclick="chooseDay('${w.date}','${w.type}')">${rotation[w.type].label} · ${w.exercises.length} exercises · Edit</button><button class="lr-icon-btn" onclick="deleteWorkout('${w.id}')">${ICONS.trash}</button></div>`).join('')}
+    ${DB.drafts.filter(d=>d.date===selectedDay).map(d=>`<button class="link-btn" onclick="chooseDay('${d.date}','${d.type}')">Resume ${rotation[d.type].label}</button>`).join('')}
+    ${rest ? 'Rest day' : ''}
+    ${!sessions.length && !DB.drafts.some(d=>d.date===selectedDay) ? restButton(selectedDay) : ''}`;
 }
 function chooseDay(date, type){
-  calendarOpen=!!byId('work-calendar')?.open;
+  calendarOpen=false;
   selectedDay=date;
   month=date.slice(0,7);
-  for(const key of Object.keys(DB.plans)) workoutState.dates[key]=date;
-  go('workout');
-  if(type) wtJump('wt-'+Object.keys(DB.plans).indexOf(type));
-}
-function resumeButton(){
-  const d=DB.drafts.at(-1);
-  return d?`<button class="link-btn" onclick="chooseDay('${d.date}','${d.type}')">Resume ${d.type} · ${fmtDate(d.date)}</button>`:'';
+  go('workout',null,{type:type || sessionForDay(date)});
 }
 function finishDraft(ti){
-  const type=wtType(ti),date=workoutState.dates[type];
-  const draft=DB.drafts.find(d=>d.type===type && d.date===date);
+  const type=wtType(ti), date=workoutState.dates[type];
+  const matches = w=>w.type===type && w.date===date;
+  const draft=DB.drafts.find(matches);
+  const workout=DB.workouts.find(matches);
   if(!draft) return;
-  if(draft.exercises.some(e=>e.sets.some(s=>(s.weight==='')!==(s.reps==='')) || (e.notes&&!e.sets.some(s=>s.weight!==''&&s.reps!==''))))
-    return alert('Complete the partial sets and any rows with notes before finishing.');
+  if(!workout || draft.exercises.some(e=>e.sets.some(s=>
+    (s.weight!=='' || s.reps!=='') && !completeSet(s)) || (e.notes && !e.sets.some(completeSet))))
+    return alert('Complete each started set with kg and reps. Use 0 kg for body weight, or clear the row.');
   DB.drafts=DB.drafts.filter(d=>d!==draft);
+  workout.finished=true;
   workoutState.loaded[type]=null;
-  wtLoad(type);
-  saveDB(); wtRerender(ti);
+  saveDB();
+  go('today');
 }
 function timerHTML(){
   return `<div class="chip-row" style="align-items:center"><span class="stat-sub">Rest</span>
@@ -96,10 +95,10 @@ function exerciseDetails(ti,ri){
     <p class="section-label">History · kg × reps</p>
     ${getRecentWorkouts(DB.workouts.length).map(w=>{
       const e=w.exercises.find(ex=>ex.name===name);
-      return e?`<div class="list-row"><div>${w.date}<div class="stat-sub">${wtEsc(e.notes)}</div></div>${e.sets.map(s=>s.weight+'×'+s.reps).join(' · ')}</div>`:'';
+      return e?`<div class="list-row"><div>${w.date} · ${rotation[w.type].label}<div class="stat-sub">${wtEsc(e.notes)}</div></div>${e.sets.map(s=>s.weight+'×'+s.reps).join(' · ')}</div>`:'';
     }).join('')||'No sets yet'}`);
 }
-function repRange(name){return DB.ranges.find(r=>r.name===name)||{low:6,high:8}}
+function repRange(name){return DB.ranges.find(r=>r.name===name)||liftRanges.get(name)||{low:6,high:8}}
 function saveRange(ti,ri){
   const name=workoutState.exercises[wtType(ti)][ri].name;
   const low=+byId('low').value,high=+byId('high').value;
@@ -185,6 +184,7 @@ function clearUndo(){
 function clearSession(){
   workoutState={exercises:{},dates:{},cols:{},loaded:{}};
   selectedStrengthExercise=STRENGTH_EXERCISES[0];
+  if(route.tab==='workout')route.params={};
   calendarOpen=false;selectedDay=todayStr();month=selectedDay.slice(0,7);
   clearUndo();
 }
@@ -210,17 +210,21 @@ function validateBackup(file){
   check(obj(file)&&(!('version' in file)||file.version===1));
   const d=file.version===1?file.data:file;
   check(obj(d)&&obj(d.plans)&&obj(d.settings));
-  const types=Object.keys(DEFAULT_DB().plans);
-  check(Object.keys(d.plans).length===types.length && types.every(t=>Array.isArray(d.plans[t])&&d.plans[t].every(str)));
+  const types=sessionTypes;
+  const validPlans = plans=>obj(plans) && Object.keys(plans).length===types.length &&
+    types.every(t=>Array.isArray(plans[t]) && plans[t].every(str));
+  check(validPlans(d.plans) && (!d.previousPlans || validPlans(d.previousPlans)));
+  check(d.rotationVersion==null || d.rotationVersion===1);
   check(['dark','light','system'].includes(d.settings.theme)&&['calorieTarget','proteinTarget','waterTarget'].every(k=>Number.isFinite(d.settings[k])));
   check(nums(d.settings,['sleepTarget','fiberTarget','stepsTarget'])&&(!d.lastBackup||day(d.lastBackup))&&nums(d,['restUntil']));
   for(const k of ['weights','workouts','nutrition','runs','measurements','checkins','restDays']){
     check(Array.isArray(d[k])&&d[k].every(e=>obj(e)&&day(e.date)&&str(e.id)&&/^[\w-]+$/.test(e.id)));
     check(new Set(d[k].map(e=>e.id)).size===d[k].length);
   }
-  const data={...DEFAULT_DB(),...d,settings:{...DEFAULT_DB().settings,...d.settings}};
+  const data={...DEFAULT_DB(),...d,rotationVersion:d.rotationVersion,settings:{...DEFAULT_DB().settings,...d.settings}};
   check([data.drafts,data.meals,data.ranges].every(Array.isArray));
   for(const w of [...data.workouts,...data.drafts]){
+    check(w.finished==null || typeof w.finished==='boolean');
     check(day(w.date)&&types.includes(w.type)&&Array.isArray(w.exercises));
     for(const e of w.exercises){
       check(str(e.name)&&Array.isArray(e.sets)&&(e.notes==null||str(e.notes)));
@@ -237,7 +241,7 @@ function validateBackup(file){
   }
   check(data.meals.every(m=>str(m.name)&&Number.isFinite(m.calories)&&Number.isFinite(m.protein)&&nums(m,['fiber'])));
   check(data.ranges.every(r=>str(r.name)&&Number.isInteger(r.low)&&Number.isInteger(r.high)&&r.low>0&&r.high>=r.low));
-  return data;
+  return upgradePlans(data);
 }
 async function importBackup(input){
   const file=input.files[0];input.value='';

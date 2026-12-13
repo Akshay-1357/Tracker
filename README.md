@@ -5,7 +5,8 @@ A minimal, mobile-first web app for tracking a lean bulk: gym workouts, nutritio
 ## Features
 
 - **Today** — today's weight, workout status, calorie/protein/water/sleep progress, and a 7-day weight trend, with one-tap quick-add buttons.
-- **Workout** — six-day push/pull/legs split (Push A/B, Pull A/B, Legs A/B). Each exercise shows your previous performance, personal best, and a suggested next target. Open the calendar to view or edit past days. Tap an exercise for its history and rep range. Partial sets autosave. Resume from Today or tap Finish to clear the shortcut. The optional rest timer runs for 60, 90, 120 or 180 seconds.
+- **Workout** - follow Push 1 → Pull 1 → Legs 1 → Push 2 → Pull 2 → Legs 2. Thursday and Sunday are optional rest days. Only finishing a workout advances the rotation. Choose a different session from the workout name if you start mid-cycle. The latest finished workout by date determines what comes next.
+- **Logging** - enter kg and reps in the exercise cards or switch to Table. Previous sets and targets use the same workout variant. Partial sets autosave. Use History & range to adjust rep ranges. The calendar supports past entries and the rest timer runs for 60, 90, 120 or 180 seconds.
 - **Progress** — body tab (weight chart, 7-day average, measurements, photo comparison) and strength tab (charts for planned and logged exercises, including custom lifts).
 - **Nutrition** — save meals and add them to today with one tap. Track calories, protein, water, fiber, sleep and manual steps over 7 or 30 days. Missing values are excluded from averages. Older records may contain zeroes for fields left blank by the previous app.
 - **Running** — distance, time, pace (auto-calculated), walk breaks, difficulty, and notes, with a distance trend chart.
@@ -46,6 +47,7 @@ If you redeploy an update, remove the home screen icon and re-add it to pick up 
 
 ```
 index.html      app shell, styles, storage, and core screens
+rotation.js     PPL plan, next workout and mobile set logging
 journal.js      calendar, drafts, timer, history, meals, editing, and backups
 manifest.json   PWA metadata (name, icons, theme color)
 sw.js           service worker for offline caching
