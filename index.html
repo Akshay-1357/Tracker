@@ -6,7 +6,7 @@
 <title>FORM — Fitness Journal</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#080809" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#100B09" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="FORM">
@@ -30,13 +30,13 @@
   color-scheme: light;
 }
 [data-theme="dark"]{
-  --bg:#080809; --bg-elevated:#171719; --card-border:#38383D; --card-border-soft:#2C2C31;
-  --text:#F5F5F7; --text-secondary:#BCBCC3; --text-faint:#A4A4AE;
-  --accent:#E4E4EA; --accent-strong:#F4F4F7; --accent-soft:#28282D; --accent-soft-text:#E4E4EA;
+  --bg:#100B09; --bg-elevated:#211915; --card-border:#514037; --card-border-soft:#3C2D27;
+  --text:#FFF4EC; --text-secondary:#D8C1B4; --text-faint:#BFA79A;
+  --accent:#FFB285; --accent-strong:#FFCDAF; --accent-soft:#513026; --accent-soft-text:#FFDDC8;
   --danger:#D97A6A; --danger-soft:#3B2521; --success:#7FB088; --success-soft:#20301F;
-  --workout-surface:#18181C; --workout-glow:#242429; --workout-border:#414146;
-  --workout-text:#F5F5F7; --workout-muted:#BCBCC3; --workout-action:#F2F2F5; --workout-action-text:#131315;
-  --brand-color:#FF716B; --nav-active:#FF8A85;
+  --workout-surface:#362218; --workout-glow:#582F20; --workout-border:#775040;
+  --workout-text:var(--text); --workout-muted:var(--text-secondary);
+  --workout-action:var(--accent); --workout-action-text:#341A0C;
   color-scheme: dark;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -120,7 +120,7 @@ input,select,textarea{font-family:inherit;}
 }
 .btn:active{transform:scale(0.98);}
 .btn-primary{background:var(--accent); border-color:var(--accent); color:#fff;}
-[data-theme="dark"] .btn-primary{color:#131315;}
+[data-theme="dark"] .btn-primary{color:var(--workout-action-text);}
 .btn-danger-outline{border-color:var(--danger); color:var(--danger); background:transparent;}
 .btn-sm{padding:8px 12px; font-size:13px; width:auto;}
 .btn-row{display:flex; gap:10px;}
@@ -134,7 +134,7 @@ input,select,textarea{font-family:inherit;}
   font-size:13.5px; font-weight:600; color:var(--text-secondary); cursor:pointer; white-space:nowrap;
 }
 .chip.active{background:var(--accent); border-color:var(--accent); color:#fff;}
-[data-theme="dark"] .chip.active{color:#131315;}
+[data-theme="dark"] .chip.active{color:var(--workout-action-text);}
 
 .segmented{display:flex; background:var(--bg); border:1px solid var(--card-border); border-radius:var(--radius-sm); padding:3px;}
 .segmented button{flex:1; border:none; background:none; padding:9px 4px; font-size:13px; font-weight:600; color:var(--text-secondary); border-radius:8px; cursor:pointer;}
@@ -346,11 +346,11 @@ button:disabled{opacity:.32}
 .dashboard>.session-overview :focus-visible{outline-color:var(--workout-action)}
 [data-theme="dark"] .dashboard>.session-overview{
   position:relative;
-  background:linear-gradient(120deg,var(--workout-surface),var(--workout-glow));
+  background:radial-gradient(ellipse at right bottom,var(--workout-glow),transparent 82%),var(--workout-surface);
 }
 [data-theme="dark"] .dashboard>.session-overview::after{
   content:'';position:absolute;right:22px;bottom:78px;width:86px;height:25px;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,255,255,.22) 1px,transparent 1.5px) 0 0 / 9px 9px;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent-strong) 32%,transparent) 1px,transparent 1.5px) 0 0 / 9px 9px;
   mask-image:linear-gradient(90deg,transparent,#000);
 }
 .dashboard>.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
