@@ -61,11 +61,13 @@ function finishDraft(ti){
   const draft=DB.drafts.find(matches);
   const workout=DB.workouts.find(matches);
   if(!draft) return;
-  if(!workout || draft.exercises.some(e=>e.sets.some(s=>
+  const exercises=loggedWorkoutExercises(draft.exercises);
+  if(!exercises.length || draft.exercises.some(e=>e.sets.some(s=>
     (s.weight!=='' || s.reps!=='') && !completeSet(s)) || (e.notes && !e.sets.some(completeSet))))
     return alert('Complete each started set with kg and reps. Use 0 kg for body weight, or clear the row.');
   DB.drafts=DB.drafts.filter(d=>d!==draft);
-  workout.finished=true;
+  if(workout) Object.assign(workout,{exercises,finished:true});
+  else DB.workouts.push({id:uid(),date,type,legacy:!!draft.legacy,exercises,finished:true});
   workoutState.loaded[type]=null;
   saveDB();
   go('today');
@@ -87,11 +89,20 @@ function tick(){
 }
 setInterval(tick,1000);
 function exerciseDetails(ti,ri){
-  const name=workoutState.exercises[wtType(ti)][ri].name;
+  const type=wtType(ti);
+  const name=workoutState.exercises[type][ri].name;
   const range=repRange(name);
-  openSheet(`<div class="sheet-header"><h2>${wtEsc(name)}</h2><button class="sheet-close" onclick="closeSheet()">×</button></div>
-    <div class="field"><label>Rep range</label><div class="btn-row"><input id="low" type="number" value="${range.low}"><input id="high" type="number" value="${range.high}"></div></div>
-    <button class="btn btn-primary" onclick="saveRange(${ti},${ri})">Save range</button>
+  openSheet(`<div class="sheet-header"><h2>${wtEsc(name)}</h2><button class="sheet-close" aria-label="Close" onclick="closeSheet()">×</button></div>
+    <form class="nutrition-editor" novalidate onsubmit="event.preventDefault();saveRange(${ti},${ri})">
+      <div class="field"><label for="lift-planned-sets">Planned sets · ${rotation[type].label}</label>
+        <input id="lift-planned-sets" type="number" inputmode="numeric" min="1" max="${WT_MAX_COLS}" value="${plannedSets(type,name)}">
+      </div>
+      <div class="nutrition-fields workout-plan-fields">
+        <div class="field"><label for="low">Min reps</label><input id="low" type="number" inputmode="numeric" min="1" value="${range.low}"></div>
+        <div class="field"><label for="high">Max reps</label><input id="high" type="number" inputmode="numeric" min="1" value="${range.high}"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Save sets & range</button>
+    </form>
     <p class="section-label">History · kg × reps</p>
     ${getRecentWorkouts(DB.workouts.length).map(w=>{
       const e=w.exercises.find(ex=>ex.name===name);
@@ -100,11 +111,19 @@ function exerciseDetails(ti,ri){
 }
 function repRange(name){return DB.ranges.find(r=>r.name===name)||liftRanges.get(name)||{low:6,high:8}}
 function saveRange(ti,ri){
-  const name=workoutState.exercises[wtType(ti)][ri].name;
+  const type=wtType(ti);
+  const name=workoutState.exercises[type][ri].name;
+  const sets=+byId('lift-planned-sets').value;
   const low=+byId('low').value,high=+byId('high').value;
+  if(!Number.isInteger(sets)||sets<1||sets>WT_MAX_COLS) return alert(`Enter 1 to ${WT_MAX_COLS} planned sets.`);
   if(!Number.isInteger(low)||!Number.isInteger(high)||low<1||high<low) return alert('Enter a valid minimum and maximum.');
+  if(sets!==plannedSets(type,name)){
+    const targets=DB.settings.workoutSetTargets;
+    DB.settings.workoutSetTargets={...targets,[type]:{...targets?.[type],[name]:sets}};
+    workoutState.cols[type]=Math.max(workoutState.cols[type],sets);
+  }
   DB.ranges=DB.ranges.filter(r=>r.name!==name).concat({name,low,high});
-  saveDB(); closeSheet(); render();
+  saveDB(); closeSheet(); wtRerender(ti);
 }
 
 const metrics={calories:'kcal',protein:'g',water:'ml',fiber:'g',sleep:'h',steps:'steps'};
@@ -226,6 +245,9 @@ function validateBackup(file){
   check(validPlans(d.plans) && (!d.previousPlans || validPlans(d.previousPlans)));
   check(d.rotationVersion==null || d.rotationVersion===1);
   check(['dark','light','system'].includes(d.settings.theme)&&['calorieTarget','proteinTarget','waterTarget'].every(k=>Number.isFinite(d.settings[k])));
+  const targets=d.settings.workoutSetTargets;
+  check(targets==null || (obj(targets) && Object.entries(targets).every(([type,lifts])=>types.includes(type) && obj(lifts)
+    && Object.values(lifts).every(n=>Number.isInteger(n) && n>=1 && n<=WT_MAX_COLS))));
   check(nums(d.settings,['sleepTarget','fiberTarget','stepsTarget'])&&(!d.lastBackup||day(d.lastBackup))&&nums(d,['restUntil']));
   for(const k of ['weights','workouts','nutrition','runs','measurements','checkins','restDays']){
     check(Array.isArray(d[k])&&d[k].every(e=>obj(e)&&day(e.date)&&str(e.id)&&/^[\w-]+$/.test(e.id)));

@@ -6,7 +6,7 @@
 <title>FORM — Fitness Journal</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#100B09" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="FORM">
@@ -24,19 +24,20 @@
   --danger:#B24B3C; --danger-soft:#F5DFDA; --success:#4C7A52; --success-soft:#DCEBDD;
   --workout-surface:#15382E; --workout-glow:#365640; --workout-border:#355642;
   --workout-text:#FAF7E9; --workout-muted:#DEE7D8; --workout-action:#F2D685; --workout-action-text:#263528;
-  --brand-color:var(--accent); --nav-active:var(--accent-strong);
+  --brand-color:var(--accent); --nav-active:var(--accent-strong); --workout-progress:var(--accent);
   --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
   --nav-h:64px; --safe-b: env(safe-area-inset-bottom, 0px);
   color-scheme: light;
 }
 [data-theme="dark"]{
-  --bg:#100B09; --bg-elevated:#211915; --card-border:#514037; --card-border-soft:#3C2D27;
-  --text:#FFF4EC; --text-secondary:#D8C1B4; --text-faint:#BFA79A;
-  --accent:#FFB285; --accent-strong:#FFCDAF; --accent-soft:#513026; --accent-soft-text:#FFDDC8;
+  --sunshine:#FFE8A3;
+  --bg:#000000; --bg-elevated:#151515; --card-border:#393939; --card-border-soft:#2A2A2A;
+  --text:#FFFFFF; --text-secondary:#C2C2C2; --text-faint:#A6A6A6;
+  --accent:var(--sunshine); --accent-strong:var(--accent); --accent-soft:#382D16; --accent-soft-text:var(--accent);
   --danger:#D97A6A; --danger-soft:#3B2521; --success:#7FB088; --success-soft:#20301F;
-  --workout-surface:#362218; --workout-glow:#582F20; --workout-border:#775040;
+  --workout-surface:#1D1A14; --workout-glow:color-mix(in srgb,var(--sunshine) 16%,#201C14); --workout-border:#56482D;
   --workout-text:var(--text); --workout-muted:var(--text-secondary);
-  --workout-action:var(--accent); --workout-action-text:#341A0C;
+  --workout-action:var(--accent); --workout-action-text:#171308;
   color-scheme: dark;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -232,8 +233,8 @@ input,select,textarea{font-family:inherit;}
 .session-choice option{background:var(--bg-elevated)}
 .session-overview progress{appearance:none;display:block;border:0;border-radius:10px;height:7px;width:100%;overflow:hidden;background:var(--card-border-soft);margin:12px 0 5px}
 .session-overview progress::-webkit-progress-bar{background:var(--card-border-soft)}
-.session-overview progress::-webkit-progress-value{background:var(--accent)}
-.session-overview progress::-moz-progress-bar{background:var(--accent)}
+.session-overview progress::-webkit-progress-value{background:var(--workout-progress)}
+.session-overview progress::-moz-progress-bar{background:var(--workout-progress)}
 .session-line,.session-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .session-line button{flex-shrink:0}
 .session-overview .link-btn{font-size:12.5px}
@@ -335,6 +336,31 @@ button:disabled{opacity:.32}
 .nutrition-history select{appearance:auto}
 .nutrition-history .chip{padding:7px 11px}
 .nutrition-saved{margin:0 0 12px;color:var(--success);font-size:13px}
+.workout-nav{margin-bottom:14px;gap:4px}
+.workout-nav button{min-height:42px;color:var(--text-secondary);cursor:pointer}
+.workout-nav button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-soft-text)}
+.workout-log .session-overview{padding:18px}
+.workout-log .session-choice{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--card-border);border-radius:var(--radius-sm);background:var(--bg);font-size:16px}
+.workout-log .wt-date{min-height:40px;font-size:14px}
+.workout-log .session-tools{margin:0 0 14px;flex-wrap:wrap;padding:12px 14px}
+.workout-layout{flex:0 0 138px}
+.workout-layout button{min-height:34px}
+.workout-layout button[aria-pressed="true"]{color:var(--accent-soft-text);background:var(--accent-soft)}
+.workout-log .session-tools .chip-row{overflow:visible}
+.workout-log .lift-card{border-radius:var(--radius-lg);margin-bottom:12px}
+.workout-log .lift-card summary{padding:16px;line-height:1.4}
+.workout-log .lift-body{padding:0 16px 16px}
+.workout-log .set-line{grid-template-columns:28px repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.workout-log .set-line .wt-in{height:46px;border-radius:var(--radius-sm);padding:10px 11px;text-align:left;scroll-margin-block:90px}
+.workout-log .set-line.set-labels{text-align:left;font-weight:600}
+.workout-log .set-line>span:first-child{text-align:center}
+.workout-log .lift-notes{min-height:44px;font-size:16px}
+.workout-log .lift-actions{margin:4px 0 8px}
+.workout-log .lift-actions .link-btn{min-height:40px}
+.workout-log .save-workout-edits{margin:0;min-height:36px}
+.workout-log .save-workout-edits[hidden]{display:none}
+.workout-log .wt-in[aria-invalid="true"]{outline:2px solid var(--danger);outline-offset:-2px}
+.workout-plan-fields{margin-bottom:16px}
 #undo{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:200}
 #undo[hidden]{display:none}
 .saved-meals .card-title-row{margin-bottom:10px;gap:8px}
@@ -370,7 +396,7 @@ button:disabled{opacity:.32}
 }
 [data-theme="dark"] .dashboard>.session-overview::after{
   content:'';position:absolute;right:22px;bottom:78px;width:86px;height:25px;pointer-events:none;
-  background:radial-gradient(circle,color-mix(in srgb,var(--accent-strong) 32%,transparent) 1px,transparent 1.5px) 0 0 / 9px 9px;
+  background:radial-gradient(circle,color-mix(in srgb,var(--sunshine) 32%,transparent) 1px,transparent 1.5px) 0 0 / 9px 9px;
   mask-image:linear-gradient(90deg,transparent,#000);
 }
 .dashboard>.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -744,7 +770,7 @@ function wtLoad(type){
     if(!planNames.includes(e.name)) rows.push(JSON.parse(JSON.stringify(e)));
   });
   workoutState.exercises[type] = rows;
-  workoutState.cols[type] = Math.min(WT_MAX_COLS, Math.max(WT_MIN_COLS, ...rows.map(r=>r.sets.length)));
+  workoutState.cols[type] = Math.min(WT_MAX_COLS, Math.max(WT_MIN_COLS, ...rows.map(r=>Math.max(r.sets.length,plannedSets(type,r.name)))));
   workoutState.loaded[type] = key;
 }
 
@@ -767,17 +793,28 @@ function renderWorkout(){
   const recent = getRecentWorkouts(5);
   const table = DB.settings.workoutTable;
   const draft = DB.drafts.some(d=>d.date===selectedDay && d.type===type);
-  const logged = DB.workouts.some(w=>w.date===selectedDay && w.type===type);
+  const finished = DB.workouts.some(w=>w.date===selectedDay && w.type===type && w.finished);
+  const history = route.params.workoutSection==='history';
   return `
-    <details id="work-calendar" class="card" ${calendarOpen?'open':''} ontoggle="calendarOpen=this.open"><summary id="calendar-label">Workout calendar · ${fmtDate(selectedDay)}</summary><div id="calendar">${calendarHTML()}</div></details>
-    ${sessionHeader(type, selectedDay)}
-    <div class="session-tools">
-      ${timerHTML()}
-      <button class="link-btn" onclick="DB.settings.workoutTable=!DB.settings.workoutTable;saveDB();render()">${table?'Cards':'Table'}</button>
+    <div class="segmented workout-nav" role="group" aria-label="Workout views">
+      <button type="button" id="workout-log-tab" aria-controls="workout-log" aria-pressed="${!history}" onclick="showWorkoutSection(false)">Log</button>
+      <button type="button" id="workout-history-tab" aria-controls="workout-history" aria-pressed="${history}" onclick="showWorkoutSection(true)">History</button>
     </div>
-    ${table ? renderDayTable(type,ti) : renderLifts(type,ti)}
-    <button class="btn btn-primary finish" id="finish-${ti}" ${draft?'':'disabled'} onclick="finishDraft(${ti})">${logged && !draft ? 'Completed' : 'Finish '+rotation[type].label}</button>
-    <p class="session-help">Sets autosave. Finish to advance. Rest days keep your place.</p>
+    <section class="workout-log" id="workout-log" aria-label="Workout log" ${history?'hidden':''}>
+      ${sessionHeader(type, selectedDay)}
+      <div class="card session-tools">
+        ${timerHTML()}
+        <div class="segmented workout-layout" role="group" aria-label="Exercise layout">
+          <button type="button" aria-pressed="${!table}" onclick="setWorkoutTable(false)">Cards</button>
+          <button type="button" aria-pressed="${!!table}" onclick="setWorkoutTable(true)">Table</button>
+        </div>
+      </div>
+      ${table ? renderDayTable(type,ti) : renderLifts(type,ti)}
+      <button class="btn btn-primary finish" id="finish-${ti}" ${draft?'':'disabled'} onclick="finishDraft(${ti})">${workoutFinishLabel(type,finished,draft)}</button>
+      <p class="session-help">${finished?'Edits save as a draft. Use Save changes to update your history.':'Sets autosave. Finish to advance. Rest days keep your place.'}</p>
+    </section>
+    <section id="workout-history" aria-label="Workout history" ${history?'':'hidden'}>
+      <details id="work-calendar" class="card" ${calendarOpen?'open':''} ontoggle="calendarOpen=this.open"><summary id="calendar-label">Workout calendar · ${fmtDate(selectedDay)}</summary><div id="calendar">${calendarHTML()}</div></details>
     ${recent.length ? `
       <p class="section-label">Recent sessions</p>
       ${recent.map(w=>`
@@ -795,8 +832,30 @@ function renderWorkout(){
           </div>
         </div>
       `).join('')}
-    ` : ''}
+    ` : emptyState('No finished workouts yet','Finished sessions appear here.')}
+    </section>
   `;
+}
+function showWorkoutSection(history){
+  route.params.workoutSection = history ? 'history' : 'log';
+  byId('workout-log').hidden = history;
+  byId('workout-history').hidden = !history;
+  byId('workout-log-tab').setAttribute('aria-pressed',!history);
+  byId('workout-history-tab').setAttribute('aria-pressed',history);
+  if(history){
+    refreshCalendar();
+    byId('work-calendar').open = true;
+  }
+}
+function setWorkoutTable(table){
+  if(!!DB.settings.workoutTable===table) return;
+  DB.settings.workoutTable=table;
+  saveDB();
+  render();
+}
+function workoutFinishLabel(type,finished,draft){
+  if(finished) return draft ? 'Save changes' : 'Completed';
+  return 'Finish ' + rotation[type].label;
 }
 
 function renderDayTable(type, ti){
@@ -816,14 +875,8 @@ function renderDayTable(type, ti){
       const s = ex.sets[si] || {};
       const p = prev?.sets[si] || {};
       return `
-        <td><input class="wt-in" type="text" inputmode="decimal" autocomplete="off"
-              data-t="${ti}" data-r="${ri}" data-c="${si*2}"
-              placeholder="${p.weight ?? ''}" value="${s.weight ?? ''}"
-              onfocus="this.select()" oninput="wtSet(${ti},${ri},${si},'weight',this)"></td>
-        <td><input class="wt-in" type="text" inputmode="numeric" autocomplete="off"
-              data-t="${ti}" data-r="${ri}" data-c="${si*2+1}"
-              placeholder="${p.reps ?? ''}" value="${s.reps ?? ''}"
-              onfocus="this.select()" oninput="wtSet(${ti},${ri},${si},'reps',this)"></td>`;
+        <td>${workoutSetInput(ti,ri,si,'weight',ex.name,s.weight,p.weight)}</td>
+        <td>${workoutSetInput(ti,ri,si,'reps',ex.name,s.reps,p.reps)}</td>`;
     }).join('');
     return `
       <tr>
@@ -947,15 +1000,24 @@ function wtRerender(ti){
 function wtSet(ti, ri, si, field, el){
   const type = wtType(ti);
   const ex = workoutState.exercises[type][ri];
-  let v = String(el.value).trim().replace(',','.');
-  v = (v==='' || !Number.isFinite(Number(v)) || Number(v)<0) ? '' : Number(v);
-  if(field==='reps' && v!=='') v = Math.round(v);
-  if(el.value && v==='' && !/^[.,]$/.test(el.value))el.value='';
-  if(field==='reps' && v!=='')el.value=v;
+  const raw = el.value.trim();
+  const pattern = field==='reps' ? /^\d+$/ : /^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/;
+  const value = raw==='' ? '' : Number(raw.replace(',','.'));
+  if(raw!=='' && (!pattern.test(raw) || !Number.isFinite(value))){
+    el.setAttribute('aria-invalid','true');
+    return;
+  }
+  el.removeAttribute('aria-invalid');
+  if((ex.sets[si]?.[field] ?? '')===value) return;
   while(ex.sets.length <= si) ex.sets.push({weight:'', reps:'', rir:null});
-  ex.sets[si][field] = v;
+  ex.sets[si][field] = value;
   wtUpdateCalc(ti, ri);
   wtPersist(ti);
+}
+function wtCommitInput(ti,ri,si,field,el){
+  const row = workoutState.exercises[wtType(ti)][ri];
+  el.value = row.sets[si]?.[field] ?? '';
+  el.removeAttribute('aria-invalid');
 }
 function wtNote(ti, ri, val){
   workoutState.exercises[wtType(ti)][ri].notes = val;
@@ -968,6 +1030,14 @@ function wtUpdateCalc(ti, ri){
   const tot = document.getElementById(`wt-tot-${ti}`);
   if(tot) tot.textContent = wtFmt(wtTotal(type));
 }
+function loggedWorkoutExercises(rows){
+  return rows.map(e=>({
+    name: e.name,
+    notes: e.notes || '',
+    sets: e.sets.filter(completeSet)
+      .map(s=>({ weight:Number(s.weight)||0, reps:Number(s.reps)||0, rir:(s.rir===''||s.rir==null)?null:Number(s.rir) }))
+  })).filter(e=>e.sets.length>0);
+}
 function wtPersist(ti){
   const type = wtType(ti);
   const date = workoutState.dates[type];
@@ -975,38 +1045,37 @@ function wtPersist(ti){
   const previous = DB.workouts[idx];
   const oldDraft = DB.drafts.find(d=>d.type===type && d.date===date);
   const legacy = !!(previous?.legacy || oldDraft?.legacy);
-  DB.drafts=DB.drafts.filter(d=>d!==oldDraft);
+  const finished = !!previous?.finished;
   const rows=workoutState.exercises[type].filter(e=>e.notes||e.sets.some(s=>s.weight!==''||s.reps!==''));
-  if(rows.length) DB.drafts.push({date,type,legacy,exercises:structuredClone(rows)});
+  const hasDraft = !!rows.length || finished;
+  DB.drafts=DB.drafts.filter(d=>d!==oldDraft);
+  if(hasDraft) DB.drafts.push({date,type,legacy,exercises:structuredClone(rows)});
   const finish = byId('finish-'+ti);
   if(finish){
-    finish.disabled = !rows.length;
-    finish.textContent = 'Finish ' + rotation[type].label;
+    finish.disabled = !hasDraft;
+    finish.textContent = workoutFinishLabel(type,finished,hasDraft);
   }
+  const quickSave = byId('save-workout-edits');
+  if(quickSave) quickSave.hidden = !finished || !hasDraft;
   updateSessionProgress(type);
-  const exercises = workoutState.exercises[type].map(e=>({
-    name: e.name,
-    notes: e.notes || '',
-    sets: e.sets
-      .filter(completeSet)
-      .map(s=>({ weight:Number(s.weight)||0, reps:Number(s.reps)||0, rir:(s.rir===''||s.rir==null)?null:Number(s.rir) }))
-  })).filter(e=>e.sets.length>0);
-
-  if(!exercises.length){
-    if(idx>=0) DB.workouts.splice(idx,1);
-  } else {
-    const entry = { ...previous, id: previous?.id || uid(), date, type, legacy, exercises };
-    if(idx>=0) DB.workouts[idx] = entry; else DB.workouts.push(entry);
+  const exercises = loggedWorkoutExercises(rows);
+  // Keep the completed record (and the rotation it advanced) while an edit is in progress.
+  if(!finished){
+    if(!exercises.length){
+      if(idx>=0) DB.workouts.splice(idx,1);
+    } else {
+      const entry = { ...previous, id: previous?.id || uid(), date, type, legacy, exercises };
+      if(idx>=0) DB.workouts[idx] = entry; else DB.workouts.push(entry);
+    }
   }
   if(rows.length) DB.restDays=DB.restDays.filter(r=>r.date!==date);
   if(byId('session-status')){
-    byId('session-status').textContent = rows.length ? 'In progress' : 'Ready';
+    byId('session-status').textContent = finished ? 'Editing saved workout' : rows.length ? 'In progress' : 'Ready';
     byId('rest-option').innerHTML = [...DB.workouts,...DB.drafts].some(w=>w.date===date) ? '' : restButton(date);
   }
   saveDB();
-  refreshCalendar();
   const badge = document.getElementById('wt-saved-'+ti);
-  if(badge) badge.textContent = exercises.length ? 'Saved ✓' : '';
+  if(badge) badge.textContent = finished ? 'Draft saved' : exercises.length ? 'Saved ✓' : '';
 }
 function wtSetDate(val){
   if(!val||val>todayStr())return render();

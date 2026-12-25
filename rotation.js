@@ -87,6 +87,8 @@ function upgradePlans(data) {
   return data;
 }
 function plannedSets(type, name) {
+  const custom = DB.settings.workoutSetTargets?.[type]?.[name];
+  if (Number.isInteger(custom) && custom >= 1 && custom <= WT_MAX_COLS) return custom;
   return rotation[type].lifts.find(lift => lift[0] === name)?.[1] ?? 2;
 }
 function prescription(type, name) {
@@ -149,7 +151,8 @@ function sessionHeader(type, date) {
   const draft = DB.drafts.some(d => d.type === type && d.date === date);
   const rest = DB.restDays.some(r => r.date === date);
   const canRest = !DB.workouts.some(w => w.date === date) && !DB.drafts.some(d => d.date === date);
-  const description = saved && !draft ? 'Completed · Next up ' + rotation[nextSession()].label :
+  const description = saved?.finished && draft ? 'Editing saved workout' :
+    saved && !draft ? 'Completed · Next up ' + rotation[nextSession()].label :
     draft ? 'In progress' : rest ? 'Rest logged · Train if you choose' :
     canRest && restSuggestion(date) ? 'Usual rest day · Train if you choose' :
     type === nextSession(date) ? 'Next workout' : 'Selected workout';
@@ -164,7 +167,10 @@ function sessionHeader(type, date) {
     <progress id="session-progress" max="1" value="0" aria-label="Sets logged"></progress>
     <div class="session-line">
       <span id="session-count"></span>
-      <span id="rest-option">${canRest ? restButton(date) : ''}</span>
+      <span>
+        <span id="rest-option">${canRest ? restButton(date) : ''}</span>
+        <button class="btn btn-primary btn-sm save-workout-edits" id="save-workout-edits" onclick="finishDraft(${sessionTypes.indexOf(type)})" ${saved?.finished && draft?'':'hidden'}>Save changes</button>
+      </span>
     </div>
     ${date === todayStr() ? resumeEarlier(date) : ''}
   </div>`;
@@ -193,14 +199,18 @@ function updateSessionProgress(type) {
 function targetLabel(target) {
   return target.increase ? 'Smallest weight increase × ' + target.reps : target.weight + ' kg × ' + target.reps;
 }
+function workoutSetInput(ti, ri, si, field, name, value, previous) {
+  const weight = field === 'weight';
+  const label = weight ? 'kg' : 'reps';
+  const args = `${ti},${ri},${si},'${field}',this`;
+  return `<input type="text" class="wt-in" inputmode="${weight?'decimal':'numeric'}" autocomplete="off" enterkeyhint="next"
+    aria-label="${wtEsc(name)} set ${si+1} ${label}" data-t="${ti}" data-r="${ri}" data-c="${si*2+Number(!weight)}"
+    placeholder="${wtEsc(previous ?? label)}" value="${wtEsc(value)}"
+    oninput="if(!event.isComposing)wtSet(${args})" oncompositionend="wtSet(${args})" onblur="wtCommitInput(${args})">`;
+}
 function setFields(ti, ri, si, row, previous) {
-  const fields = ['weight', 'reps'].map((field, i) => {
-    const label = field === 'weight' ? 'kg' : 'reps';
-    return `<input type="text" class="wt-in" inputmode="${i ? 'numeric' : 'decimal'}" autocomplete="off"
-      aria-label="${wtEsc(row.name)} set ${si + 1} ${label}" data-t="${ti}" data-r="${ri}" data-c="${si*2+i}"
-      placeholder="${previous?.sets[si]?.[field] ?? label}" value="${row.sets[si]?.[field] ?? ''}"
-      onfocus="this.select()" oninput="wtSet(${ti},${ri},${si},'${field}',this)">`;
-  });
+  const fields = ['weight', 'reps'].map(field=>
+    workoutSetInput(ti,ri,si,field,row.name,row.sets[si]?.[field],previous?.sets[si]?.[field]));
   return `<div class="set-line"><span>${si+1}</span>${fields.join('')}</div>`;
 }
 const cues = {
@@ -221,12 +231,12 @@ function liftCard(type, ti, row, ri, expanded) {
       ${cues[row.name] ? `<div class="lift-cue">${cues[row.name]}</div>` : ''}
       ${previous ? `<div class="session-line"><span>Last · ${previous.sets.map(s=>s.weight+'×'+s.reps).join(' / ')}</span>
         <button class="link-btn" onclick="wtCopyLast(${ti},${ri})">Copy last</button></div>` : ''}
+      <div class="session-line lift-actions">
+        <button class="link-btn" onclick="extraSet(${ti},${ri})">+ Add set</button>
+        <button class="link-btn" onclick="exerciseDetails(${ti},${ri})">Sets & range</button>
+      </div>
       <div class="set-line set-labels"><span>Set</span><span>kg</span><span>Reps</span></div>
       <div id="fields-${ri}">${Array.from({length:count}, (_, si) => setFields(ti,ri,si,row,previous)).join('')}</div>
-      <div class="session-line">
-        <button class="link-btn" onclick="extraSet(${ti},${ri})">+ Set</button>
-        <button class="link-btn" onclick="exerciseDetails(${ti},${ri})">History & range</button>
-      </div>
       ${target ? `<div class="lift-cue">Target · ${targetLabel(target)} ${pb ? ' · Best ' + pb.weight + ' kg' : ''}</div>` : ''}
       <input class="lift-notes" aria-label="Notes for ${wtEsc(row.name)}" placeholder="Notes" value="${wtEsc(row.notes)}" oninput="wtNote(${ti},${ri},this.value)">
     </div>
