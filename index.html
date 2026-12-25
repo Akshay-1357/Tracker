@@ -197,13 +197,14 @@ input,select,textarea{font-family:inherit;}
 .section-label:first-child{margin-top:0;}
 
 .more-list{background:var(--bg-elevated); border:1px solid var(--card-border); border-radius:var(--radius-lg); overflow:hidden; margin-bottom:16px;}
-.more-item{display:flex; align-items:center; gap:12px; padding:15px 16px; border-bottom:1px solid var(--card-border-soft); cursor:pointer;}
+.more-item{display:flex; align-items:center; gap:12px; width:100%; padding:15px 16px; border:0; border-bottom:1px solid var(--card-border-soft); background:transparent; color:var(--text); text-align:left; cursor:pointer;}
 .more-item:last-child{border-bottom:none;}
-.more-item .mi-icon{width:34px;height:34px;border-radius:10px; background:var(--accent-soft); color:var(--accent-strong); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;}
+.more-item .mi-icon{width:42px;height:42px;border-radius:12px; background:var(--accent-soft); color:var(--accent-strong); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
 .more-item .mi-text{flex:1;}
-.more-item .mi-title{font-size:14.5px; font-weight:600;}
-.more-item .mi-sub{font-size:12px; color:var(--text-secondary); margin-top:1px;}
+.more-item .mi-title{display:block;font-size:14.5px; font-weight:600;}
+.more-item .mi-sub{display:block;font-size:12px; color:var(--text-secondary); margin-top:4px; line-height:1.35;}
 .more-item .mi-chev{color:var(--text-faint); font-size:15px;}
+.more-item:focus-visible{outline-offset:-3px;}
 .more-item:active{background:var(--bg);}
 
 .subpage-header{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
@@ -315,6 +316,25 @@ button:disabled{opacity:.32}
 .bars{position:relative;height:115px;margin:18px 0 6px;display:flex;gap:3px;align-items:end;border-bottom:1px solid var(--accent-soft)}
 .bars button{border:0;background:var(--accent);flex:1;min-width:0;padding:0;border-radius:4px 4px 0 0}
 .bars i{position:absolute;width:100%;border-top:1px dashed var(--text);pointer-events:none}
+.nutrition-nav{margin-bottom:14px;gap:4px}
+.nutrition-nav button{min-height:42px;color:var(--text-secondary);cursor:pointer}
+.nutrition-nav button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-soft-text)}
+.nutrition-editor h2,.nutrition-history h2{margin:0;font-size:16px}
+.nutrition-editor .nutrition-date{display:grid;grid-template-columns:auto minmax(0,160px);align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.nutrition-editor .nutrition-date label{margin:0}
+.nutrition-editor fieldset{min-inline-size:0;border:0;padding:0;margin:0 0 18px}
+.nutrition-editor legend{padding:0;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--text)}
+.nutrition-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nutrition-fields .field{min-width:0;margin:0}
+.meal-fields .field:first-child{grid-column:1/-1}
+.meal-fields{margin-bottom:18px}
+.nutrition-editor .field input{min-width:0;min-height:46px;padding-inline:11px;font-size:16px}
+.nutrition-editor .field label span{color:var(--text-faint);font-weight:500}
+.nutrition-history .card-title-row{flex-wrap:wrap;gap:8px}
+.nutrition-history .field{margin-bottom:10px}
+.nutrition-history select{appearance:auto}
+.nutrition-history .chip{padding:7px 11px}
+.nutrition-saved{margin:0 0 12px;color:var(--success);font-size:13px}
 #undo{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:200}
 #undo[hidden]{display:none}
 .saved-meals .card-title-row{margin-bottom:10px;gap:8px}
@@ -537,6 +557,7 @@ function toggleTheme(){
 }
 
 function navBack(){
+  if(route.sub==='nutrition' && route.params.fromToday) return go('today');
   route.sub = null; render();
 }
 function go(tab, sub, params){
@@ -626,7 +647,7 @@ function renderToday(){
     <div class="quick-grid">
       <button class="quick-btn" onclick="openQuickWeight()"><span class="qi">${ICONS.plus}</span><span class="label">Weight</span></button>
       <button class="quick-btn" onclick="chooseDay(todayStr())"><span class="qi">${ICONS.plus}</span><span class="label">Workout</span></button>
-      <button class="quick-btn" onclick="openQuickNutrition()"><span class="qi">${ICONS.plus}</span><span class="label">Nutrition</span></button>
+      <button class="quick-btn" onclick="go('more','nutrition',{fromToday:true})"><span class="qi">${ICONS.plus}</span><span class="label">Nutrition</span></button>
       <button class="quick-btn" onclick="openQuickRun()"><span class="qi">${ICONS.plus}</span><span class="label">Run</span></button>
     </div>
 
@@ -645,8 +666,8 @@ function renderToday(){
     </div>
 
     <div class="card dashboard-nutrition">
-      <div class="card-title-row"><p class="card-title">Nutrition</p><button class="link-btn" onclick="go('more','nutrition')">Meals & history</button></div>
-      <button class="link-btn" style="margin-bottom:12px" onclick="openQuickNutrition();byId('nu-steps').focus()">Steps · ${nEntry?.steps??'Add'} ${DB.settings.stepsTarget?'/ '+DB.settings.stepsTarget:''}</button>
+      <div class="card-title-row"><p class="card-title">Nutrition</p><button class="link-btn" onclick="go('more','nutrition',{fromToday:true,section:'history'})">History</button></div>
+      <button class="link-btn" style="margin-bottom:12px" onclick="go('more','nutrition',{fromToday:true});byId('nutrition-steps').focus()">Steps · ${nEntry?.steps??'Add'} ${DB.settings.stepsTarget?'/ '+DB.settings.stepsTarget:''}</button>
       <div class="stat-grid">
         ${nutritionMiniStat('Calories', cal, calT, 'kcal')}
         ${nutritionMiniStat('Protein', pro, proT, 'g')}
@@ -1401,23 +1422,23 @@ function emptyState(title, body){
 /* ============ MORE ============ */
 function renderMoreMenu(){
   const items = [
-    {sub:'nutrition', icon:ICONS.flame, title:'Nutrition', desc:'Calories, protein, water, fiber, sleep'},
-    {sub:'running', icon:'&#127939;', title:'Running', desc:'Distance, pace and run history'},
-    {sub:'checkin', icon:'&#128248;', title:'Monthly check-in', desc:'Photos, measurements and goals'},
-    {sub:'exercises', icon:'&#128221;', title:'Exercise plans', desc:'Edit your workout day splits'},
-    {sub:'settings', icon:'&#9881;', title:'Settings', desc:'Targets, theme, data'}
+    {sub:'nutrition', icon:'<path d="M3 13h18a9 9 0 0 1-18 0Z M8 22h8M12 13V9c0-3 2-5 6-5 0 3-2 5-6 5M12 10C9 10 7 8 7 5c3 0 5 2 5 5"/>', title:'Nutrition', desc:'Log nutrition, saved meals and history'},
+    {sub:'running', icon:'<circle cx="16" cy="4" r="2"/><path d="m12 22 2.5-5.5-4-3.5 2.5-5 3.5 4 4-.5M5 21l4-3 1-2M4 12l4.5-3.5 4.5-.5"/>', title:'Running', desc:'Distance, pace and run history'},
+    {sub:'checkin', icon:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18m-13 5 2.5 2.5L16 13"/>', title:'Monthly check-in', desc:'Photos, measurements and goals'},
+    {sub:'exercises', icon:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/>', title:'Exercise plans', desc:'Edit your workout day splits'},
+    {sub:'settings', icon:'<path d="M3 6h7m4 0h7M3 12h13m4 0h1M3 18h2m4 0h12"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>', title:'Settings', desc:'Targets, theme and data'}
   ];
   return `
     <div class="more-list">
       ${items.map(it=>`
-        <div class="more-item" onclick="go('more','${it.sub}')">
-          <div class="mi-icon">${it.icon}</div>
-          <div class="mi-text">
-            <div class="mi-title">${it.title}</div>
-            <div class="mi-sub">${it.desc}</div>
-          </div>
-          <div class="mi-chev">${ICONS.chev}</div>
-        </div>
+        <button class="more-item" type="button" onclick="go('more','${it.sub}')">
+          <span class="mi-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg></span>
+          <span class="mi-text">
+            <span class="mi-title">${it.title}</span>
+            <span class="mi-sub">${it.desc}</span>
+          </span>
+          <span class="mi-chev" aria-hidden="true">${ICONS.chev}</span>
+        </button>
       `).join('')}
     </div>
   `;
@@ -1425,10 +1446,47 @@ function renderMoreMenu(){
 
 /* ---- Nutrition page ---- */
 function renderNutritionPage(){
+  const section = route.params.section || 'log';
+  const date = route.params.savedNutritionDate || todayStr();
+  const entry = DB.nutrition.find(n=>n.date===date) || {date};
+  return `
+    <div class="segmented nutrition-nav" role="group" aria-label="Nutrition views">
+      ${[['log','Log'],['meals','Saved meals'],['history','History']].map(([id,label])=>`
+        <button type="button" data-nutrition-view="${id}" aria-controls="nutrition-panel-${id}" aria-pressed="${id===section}" onclick="showNutritionSection('${id}')">${label}</button>
+      `).join('')}
+    </div>
+    <section id="nutrition-panel-log" data-nutrition-panel="log" aria-label="Log nutrition" ${section==='log'?'':'hidden'}>
+      <form class="card nutrition-editor" novalidate onsubmit="event.preventDefault();saveQuickNutrition('','nutrition')">
+        <div class="card-title-row"><h2>Daily nutrition</h2></div>
+        ${nutritionFields(entry,'nutrition')}
+        ${route.params.savedNutritionDate ? `<p class="nutrition-saved" role="status">Saved for ${fmtDate(route.params.savedNutritionDate)}.</p>` : ''}
+        <button class="btn btn-primary" type="submit">Save nutrition</button>
+      </form>
+    </section>
+    <section id="nutrition-panel-meals" data-nutrition-panel="meals" aria-label="Saved meals" ${section==='meals'?'':'hidden'}>
+      ${mealsHTML()}
+    </section>
+    <section id="nutrition-panel-history" data-nutrition-panel="history" aria-label="Nutrition history" ${section==='history'?'':'hidden'}>
+      ${renderNutritionHistory()}
+    </section>
+  `;
+}
+function showNutritionSection(section){
+  route.params.section = section;
+  document.querySelectorAll('[data-nutrition-view]').forEach(button=>{
+    button.setAttribute('aria-pressed',button.dataset.nutritionView===section);
+  });
+  document.querySelectorAll('[data-nutrition-panel]').forEach(panel=>{
+    panel.hidden = panel.dataset.nutritionPanel!==section;
+  });
+}
+function updateNutritionHistory(control){
+  byId('nutrition-panel-history').innerHTML = renderNutritionHistory();
+  byId(control)?.focus();
+}
+function renderNutritionHistory(){
   const entries = [...DB.nutrition].sort((a,b)=>b.date.localeCompare(a.date));
   return `
-    <button class="btn btn-primary" style="margin-bottom:16px;" onclick="openQuickNutrition()">${ICONS.plus} Log today's nutrition</button>
-    ${mealsHTML()}
     ${historyHTML()}
     <p class="section-label">Daily entries</p>
     ${entries.length ? entries.map(n=>`
@@ -1440,8 +1498,8 @@ function renderNutritionPage(){
               <div class="lr-sub">${Object.keys(metrics).filter(k=>n[k]!=null).map(k=>n[k]+' '+metrics[k]+(['steps','calories'].includes(k)?'':' '+k)).join(' · ')||'No values'}</div>
             </div>
             <div class="lr-actions">
-              <button class="lr-icon-btn" onclick="editNutrition('${n.id}')">${ICONS.edit}</button>
-              <button class="lr-icon-btn" onclick="deleteNutrition('${n.id}')">${ICONS.trash}</button>
+              <button class="lr-icon-btn" aria-label="Edit nutrition for ${n.date}" onclick="editNutrition('${n.id}')">${ICONS.edit}</button>
+              <button class="lr-icon-btn" aria-label="Delete nutrition for ${n.date}" onclick="deleteNutrition('${n.id}')">${ICONS.trash}</button>
             </div>
           </div>
         </div>
@@ -1715,27 +1773,55 @@ function saveQuickWeight(){
 }
 
 /* ---- Quick add: Nutrition ---- */
+function nutritionFields(entry,prefix){
+  const e = entry || {};
+  const field = (key,suffix,label,unit,decimal=false)=>{
+    const id = `${prefix}-${suffix}`;
+    return `<div class="field">
+      <label for="${id}">${label}${unit ? ` <span>${unit}</span>` : ''}</label>
+      <input type="number" id="${id}" inputmode="${decimal?'decimal':'numeric'}" step="${decimal?'any':'1'}" value="${wtEsc(e[key])}" placeholder="—">
+    </div>`;
+  };
+  return `
+    <div class="field nutrition-date">
+      <label for="${prefix}-date">Date</label>
+      <input type="date" id="${prefix}-date" value="${e.date||todayStr()}" max="${todayStr()}">
+    </div>
+    <fieldset>
+      <legend>Food & water</legend>
+      <div class="nutrition-fields">
+        ${field('calories','cal','Calories','kcal')}
+        ${field('protein','pro','Protein','g',true)}
+        ${field('water','water','Water','ml')}
+        ${field('fiber','fiber','Fiber','g',true)}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Activity & sleep</legend>
+      <div class="nutrition-fields">
+        ${field('steps','steps','Steps','')}
+        ${field('sleep','sleep','Sleep','hours',true)}
+      </div>
+    </fieldset>
+  `;
+}
 function openQuickNutrition(existing){
   const today = existing?.date || todayStr();
   const e = existing || DB.nutrition.find(n=>n.date===today) || {};
   openSheet(`
-    <div class="sheet-header"><h2>Log nutrition</h2><button class="sheet-close" onclick="closeSheet()">${ICONS.close}</button></div>
-    <div class="field"><label>Date</label><input type="date" id="nu-date" value="${today}" max="${todayStr()}"></div>
-    <div class="field"><label>Steps</label><input type="number" inputmode="numeric" id="nu-steps" value="${e.steps??''}"></div>
-    <div class="field"><label>Calories (kcal)</label><input type="number" inputmode="numeric" id="nu-cal" value="${e.calories??''}" placeholder="0"></div>
-    <div class="field"><label>Protein (g)</label><input type="number" inputmode="numeric" id="nu-pro" value="${e.protein??''}" placeholder="0"></div>
-    <div class="field"><label>Water (ml)</label><input type="number" inputmode="numeric" id="nu-water" value="${e.water??''}" placeholder="0"></div>
-    <div class="field"><label>Fiber (g)</label><input type="number" inputmode="numeric" id="nu-fiber" value="${e.fiber??''}" placeholder="0"></div>
-    <div class="field"><label>Sleep (hours)</label><input type="number" inputmode="decimal" step="0.5" id="nu-sleep" value="${e.sleep??''}" placeholder="0"></div>
-    <button class="btn btn-primary" onclick="saveQuickNutrition('${existing?existing.id:''}')">Save</button>
+    <div class="sheet-header"><h2>${existing?'Edit nutrition':'Log nutrition'}</h2><button class="sheet-close" aria-label="Close" onclick="closeSheet()">${ICONS.close}</button></div>
+    <form class="nutrition-editor" novalidate onsubmit="event.preventDefault();saveQuickNutrition('${existing?existing.id:''}')">
+      ${nutritionFields(e,'nu')}
+      <button class="btn btn-primary" type="submit">Save nutrition</button>
+    </form>
   `);
 }
-function saveQuickNutrition(existingId){
-  const date = document.getElementById('nu-date').value || todayStr();
+function saveQuickNutrition(existingId,prefix='nu'){
+  const date = byId(`${prefix}-date`).value || todayStr();
   if(date>todayStr())return alert('Choose today or an earlier date.');
   const data={};
   for(const key of Object.keys(metrics)){
-    const field=byId('nu-'+({calories:'cal',protein:'pro'}[key]||key));
+    const field=byId(`${prefix}-${{calories:'cal',protein:'pro'}[key]||key}`);
     const value=field.value;
     if(field.validity.badInput||+value<0||(key==='steps'&&!Number.isInteger(+value)))return alert('Check '+key+'.');
     data[key]=value===''?null:+value;
@@ -1745,7 +1831,9 @@ function saveQuickNutrition(existingId){
   if(!existingId && date!==todayStr() && idx>=0 && !confirm('Replace the existing nutrition entry for this date?'))return;
   const entry = { id: idx>=0?DB.nutrition[idx].id:uid(), date, ...data };
   if(idx>=0) DB.nutrition[idx]=entry; else DB.nutrition.push(entry);
-  saveDB(); closeSheet(); render();
+  if(prefix==='nutrition') route.params.savedNutritionDate=date;
+  else closeSheet();
+  saveDB(); render();
 }
 
 /* ---- Quick add: Run ---- */

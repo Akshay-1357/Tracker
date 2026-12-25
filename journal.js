@@ -116,9 +116,12 @@ function historyHTML(){
   const logged=values.filter(Number.isFinite);
   const max=Math.max(1,target||0,...logged);
   const avg=logged.reduce((a,b)=>a+b,0)/logged.length;
-  return `<div class="card"><div class="card-title-row"><strong>History</strong>
-    <div class="chip-row">${[7,30].map(n=>`<button class="chip ${period===n?'active':''}" onclick="period=${n};render()">${n} days</button>`).join('')}</div></div>
-    <div class="chip-row" style="flex-wrap:wrap">${Object.keys(metrics).map(k=>`<button class="chip ${metric===k?'active':''}" onclick="metric='${k}';render()">${capitalize(k)}</button>`).join('')}</div>
+  return `<div class="card nutrition-history"><div class="card-title-row"><h2>Nutrition trends</h2>
+    <div class="chip-row" role="group" aria-label="History period">${[7,30].map(n=>`<button id="nutrition-period-${n}" class="chip ${period===n?'active':''}" aria-pressed="${period===n}" onclick="period=${n};updateNutritionHistory(this.id)">${n} days</button>`).join('')}</div></div>
+    <div class="field">
+      <label for="nutrition-metric">Metric</label>
+      <select id="nutrition-metric" onchange="metric=this.value;updateNutritionHistory(this.id)">${Object.keys(metrics).map(k=>`<option value="${k}" ${metric===k?'selected':''}>${capitalize(k)}</option>`).join('')}</select>
+    </div>
     <div class="stat-sub">${logged.length?`Average ${round1(avg)} ${metrics[metric]} · ${logged.length} logged day${logged.length===1?'':'s'}`:'No entries for this period'}</div>
     <div class="bars">${values.map((v,i)=>`<button ${v==null?'disabled':''} title="${dates[i]} · ${v??'—'}" onclick="openQuickNutrition(DB.nutrition.find(n=>n.date==='${dates[i]}'))" style="height:${v==null?0:Math.max(2,100*v/max)}%"></button>`).join('')}
     ${target?`<i style="bottom:${100*target/max}%"></i>`:''}</div>
@@ -134,9 +137,16 @@ function mealsHTML(){
 }
 function mealForm(i=-1){
   const m=DB.meals[i]||{};
-  openSheet(`<div class="sheet-header"><h2>Meal template</h2><button class="sheet-close" onclick="closeSheet()">×</button></div>
-    ${['name','calories','protein','fiber'].map(k=>`<div class="field"><label>${capitalize(k)} ${metrics[k]||''}</label><input id="meal-${k}" type="${k==='name'?'text':'number'}" value="${wtEsc(m[k])}"></div>`).join('')}
-    <button class="btn btn-primary" onclick="saveMeal(${i})">Save meal</button>
+  openSheet(`<div class="sheet-header"><h2>${i<0?'New saved meal':'Edit saved meal'}</h2><button class="sheet-close" aria-label="Close" onclick="closeSheet()">×</button></div>
+    <form class="nutrition-editor" novalidate onsubmit="event.preventDefault();saveMeal(${i})">
+      <div class="nutrition-fields meal-fields">
+        ${['name','calories','protein','fiber'].map(k=>`<div class="field">
+          <label for="meal-${k}">${k==='name'?'Meal name':capitalize(k)}${metrics[k]?` <span>${metrics[k]}</span>`:''}</label>
+          <input id="meal-${k}" type="${k==='name'?'text':'number'}" ${k==='name'?'':'inputmode="decimal" step="any"'} value="${wtEsc(m[k])}">
+        </div>`).join('')}
+      </div>
+      <button class="btn btn-primary" type="submit">Save meal</button>
+    </form>
     ${i>=0?`<button class="btn btn-danger-outline" style="margin-top:12px" onclick="rememberDeletion();DB.meals.splice(${i},1);saveDB();closeSheet();render()">Delete meal</button>`:''}`);
 }
 function saveMeal(i){
