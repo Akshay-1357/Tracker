@@ -405,6 +405,30 @@ button:disabled{opacity:.32}
 .nav-item .ni{display:grid;place-items:center;width:52px;height:28px;border-radius:14px}
 .nav-item.active{color:var(--nav-active)}
 .nav-item.active .ni{background:var(--accent-soft);color:var(--nav-active)}
+.steps-icon{display:block;flex:none}
+.steps-summary{display:flex;width:100%;align-items:center;gap:12px;text-align:left;color:var(--text);cursor:pointer}
+.steps-summary-icon{display:grid;flex:none;place-items:center;width:42px;height:42px;border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent-soft-text)}
+.steps-summary-text{display:grid;flex:1;gap:3px}
+.steps-summary .card-title{margin:0}
+.steps-summary .stat-sub{margin:0}
+.steps-page .card-title-row{gap:8px;flex-wrap:wrap}
+.steps-ring{
+  display:grid;place-items:center;width:min(196px,100%);aspect-ratio:1;margin:20px auto;border-radius:50%;
+  background:conic-gradient(var(--accent) var(--steps-progress),var(--accent-soft) 0);
+}
+.steps-ring-center{
+  display:grid;align-content:center;justify-items:center;gap:4px;width:calc(100% - 16px);aspect-ratio:1;
+  border-radius:50%;background:var(--bg-elevated);padding:18px;text-align:center;
+}
+.steps-total{font-size:clamp(26px,9vw,38px);line-height:1.05;font-weight:700;letter-spacing:-.04em;overflow-wrap:anywhere;max-width:100%}
+.steps-note{margin:12px 0 0;text-align:center;line-height:1.45}
+.steps-bars{gap:clamp(2px,1vw,6px)}
+.steps-bars span{flex:1;min-width:0;border-radius:3px 3px 0 0;background:var(--accent)}
+.steps-bars .steps-missing{background:var(--card-border-soft)}
+.steps-history-list{list-style:none;margin:12px 0 0;padding:0}
+.steps-history-list li{border-top:1px solid var(--card-border-soft)}
+.steps-history-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;padding:8px 2px;background:none;border:0;text-align:left;color:var(--text);cursor:pointer}
+.steps-history-list button span:last-child{color:var(--accent-strong)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 [data-theme="dark"] .lift-card[open]{border-color:var(--workout-border)}
 [data-theme="dark"] .lift-card[open] summary{background:var(--workout-surface);margin-bottom:10px}
@@ -416,7 +440,9 @@ button:disabled{opacity:.32}
   .dashboard>.session-overview{grid-column:1/-1}
   .dashboard>.session-overview .btn-primary{width:auto;min-width:185px}
   .dashboard>.quick-grid{grid-column:1}
+  .dashboard>.steps-summary{grid-column:1}
   .dashboard-nutrition{grid-column:2;grid-row:2/span 2}
+  .steps-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:16px}
 }
 </style>
 </head>
@@ -552,7 +578,7 @@ function render(){
 
 function renderTopbar(){
   const tb = document.getElementById('topbar');
-  const titles = { today:'FORM', workout:'Workout', progress:'Progress', more:'More' };
+  const titles = { today:'FORM', workout:'Workout', steps:'Steps', progress:'Progress', more:'More' };
   let title = titles[route.tab];
   let showBack = false;
   if(route.tab==='more' && route.sub){
@@ -609,6 +635,7 @@ function renderNav(){
           <path d="M7 12h10M1 10v4M23 10v4"/>
         </g>
       </svg>`},
+    {id:'steps', label:'Steps', icon:STEPS_ICON},
     {id:'progress', label:'Progress', icon:`
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">
         <path d="M3 4v16h18M7 14l4-4 3 3 7-8M15 5h6v6"/>
@@ -622,7 +649,7 @@ function renderNav(){
       </svg>`}
   ];
   nav.innerHTML = items.map(it => `
-    <button class="nav-item ${route.tab===it.id?'active':''}" onclick="go('${it.id}')">
+    <button class="nav-item ${route.tab===it.id?'active':''}" ${route.tab===it.id?'aria-current="page"':''} onclick="go('${it.id}')">
       <span class="ni">${it.icon}</span>
       <span class="nl">${it.label}</span>
     </button>
@@ -636,6 +663,7 @@ function renderContent(){
     c.innerHTML = renderWorkout();
     updateSessionProgress(route.params.type);
   }
+  else if(route.tab==='steps') c.innerHTML = renderSteps();
   else if(route.tab==='progress') c.innerHTML = renderProgress();
   else if(route.tab==='more'){
     if(!route.sub) c.innerHTML = renderMoreMenu();
@@ -677,6 +705,8 @@ function renderToday(){
       <button class="quick-btn" onclick="openQuickRun()"><span class="qi">${ICONS.plus}</span><span class="label">Run</span></button>
     </div>
 
+    ${renderStepsSummary(today)}
+
     <div class="card">
       <div class="card-title-row">
         <p class="card-title">Weight</p>
@@ -693,7 +723,6 @@ function renderToday(){
 
     <div class="card dashboard-nutrition">
       <div class="card-title-row"><p class="card-title">Nutrition</p><button class="link-btn" onclick="go('more','nutrition',{fromToday:true,section:'history'})">History</button></div>
-      <button class="link-btn" style="margin-bottom:12px" onclick="go('more','nutrition',{fromToday:true});byId('nutrition-steps').focus()">Steps · ${nEntry?.steps??'Add'} ${DB.settings.stepsTarget?'/ '+DB.settings.stepsTarget:''}</button>
       <div class="stat-grid">
         ${nutritionMiniStat('Calories', cal, calT, 'kcal')}
         ${nutritionMiniStat('Protein', pro, proT, 'g')}
@@ -1892,7 +1921,7 @@ function saveQuickNutrition(existingId,prefix='nu'){
   for(const key of Object.keys(metrics)){
     const field=byId(`${prefix}-${{calories:'cal',protein:'pro'}[key]||key}`);
     const value=field.value;
-    if(field.validity.badInput||+value<0||(key==='steps'&&!Number.isInteger(+value)))return alert('Check '+key+'.');
+    if(field.validity.badInput||+value<0||(key==='steps'&&!Number.isSafeInteger(+value)))return alert('Check '+key+'.');
     data[key]=value===''?null:+value;
   }
   if(existingId&&DB.nutrition.some(n=>n.date===date&&n.id!==existingId))return alert('Edit the existing entry for this date instead.');
@@ -2052,6 +2081,7 @@ function saveCheckin(){
 <button hidden id="undo" class="chip active" onclick="undoDelete()">Undo deletion</button>
 <script src="./rotation.js"></script>
 <script src="./journal.js"></script>
+<script src="./steps.js"></script>
 <script>
 async function init(){
   await loadDB();
