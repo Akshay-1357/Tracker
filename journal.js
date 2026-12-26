@@ -224,7 +224,8 @@ function undoDelete(){
 }
 function exportBackup(){
   const date=todayStr();
-  const blob=new Blob([JSON.stringify({version:1,data:{...DB,lastBackup:date}})],{type:'application/json'});
+  const {nativeStepCheckpoint,...data}=DB;
+  const blob=new Blob([JSON.stringify({version:1,data:{...data,lastBackup:date}})],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='FORM-'+date+'.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
@@ -284,6 +285,7 @@ async function importBackup(input){
   if(!confirm(`Replace all local records and settings with this backup (${data.workouts.length} workouts, ${data.nutrition.length} nutrition entries)? Export your current data first if needed.`))return;
   document.body.inert=true;
   try{
+    await prepareNativeStepRestore(data);
     await saveQueue;
     await window.storage.set(STORAGE_KEY,JSON.stringify(data),false);
     DB=data;clearSession();setTheme();render();

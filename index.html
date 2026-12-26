@@ -26,7 +26,7 @@
   --workout-text:#FAF7E9; --workout-muted:#DEE7D8; --workout-action:#F2D685; --workout-action-text:#263528;
   --brand-color:var(--accent); --nav-active:var(--accent-strong); --workout-progress:var(--accent);
   --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
-  --nav-h:64px; --safe-b: env(safe-area-inset-bottom, 0px);
+  --nav-h:64px; --safe-t:var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --safe-b:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   color-scheme: light;
 }
 [data-theme="dark"]{
@@ -54,7 +54,7 @@ body{
 button{font-family:inherit;}
 input,select,textarea{font-family:inherit;}
 
-.topbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:18px 18px 8px; display:flex; align-items:center; justify-content:space-between;}
+.topbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:calc(18px + var(--safe-t)) 18px 8px; display:flex; align-items:center; justify-content:space-between;}
 .topbar h1{font-size:20px; font-weight:600; margin:0; letter-spacing:-0.01em;}
 .topbar .brand{display:flex;align-items:center;gap:5px;font-weight:750;letter-spacing:.1em;}
 .topbar .brand svg{fill:var(--brand-color)}
@@ -427,14 +427,16 @@ button:disabled{opacity:.32}
 .steps-bars .steps-missing{background:var(--card-border-soft)}
 .steps-history-list{list-style:none;margin:12px 0 0;padding:0}
 .steps-history-list li{border-top:1px solid var(--card-border-soft)}
-.steps-history-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;padding:8px 2px;background:none;border:0;text-align:left;color:var(--text);cursor:pointer}
-.steps-history-list button span:last-child{color:var(--accent-strong)}
+.steps-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;padding:8px 2px;background:none;border:0;text-align:left;color:var(--text)}
+button.steps-history-row{cursor:pointer}
+.steps-history-row>span:last-child{color:var(--accent-strong)}
+.steps-command{margin-top:12px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 [data-theme="dark"] .lift-card[open]{border-color:var(--workout-border)}
 [data-theme="dark"] .lift-card[open] summary{background:var(--workout-surface);margin-bottom:10px}
 @media(min-width:760px){
   #app,.bottomnav-inner{max-width:840px}
-  .topbar{padding:28px 24px 18px}
+  .topbar{padding:calc(28px + var(--safe-t)) 24px 18px}
   .content{padding-inline:24px}
   .dashboard{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-items:start;gap:16px}
   .dashboard>.session-overview{grid-column:1/-1}
@@ -530,9 +532,11 @@ async function loadDB(){
     throw e;
   }
 }
-function saveDB(){
-  if(undoSnapshot && !deleting)clearUndo();
-  deleting=false;
+function saveDB(keepUndo=false){
+  if(!keepUndo){
+    if(undoSnapshot && !deleting)clearUndo();
+    deleting=false;
+  }
   saveQueue=saveQueue.then(()=>window.storage.set(STORAGE_KEY,JSON.stringify(DB),false))
     .catch(()=>alert('Could not save. Check browser storage and export a backup before closing.'));
   return saveQueue;
@@ -1597,7 +1601,8 @@ function renderNutritionHistory(){
             </div>
             <div class="lr-actions">
               <button class="lr-icon-btn" aria-label="Edit nutrition for ${n.date}" onclick="editNutrition('${n.id}')">${ICONS.edit}</button>
-              <button class="lr-icon-btn" aria-label="Delete nutrition for ${n.date}" onclick="deleteNutrition('${n.id}')">${ICONS.trash}</button>
+              ${androidSteps() && !Object.keys(metrics).some(key=>key!=='steps'&&n[key]!=null) ? '' :
+                `<button class="lr-icon-btn" aria-label="Delete nutrition for ${n.date}" onclick="deleteNutrition('${n.id}')">${ICONS.trash}</button>`}
             </div>
           </div>
         </div>
@@ -1612,7 +1617,11 @@ function editNutrition(id){
 function deleteNutrition(id){
   if(!confirm('Delete this entry?')) return;
   rememberDeletion();
-  DB.nutrition = DB.nutrition.filter(n=>n.id!==id);
+  const index = DB.nutrition.findIndex(n=>n.id===id);
+  if(index<0) return;
+  const {date,steps} = DB.nutrition[index];
+  if(androidSteps() && steps!=null) DB.nutrition[index] = {id,date,steps};
+  else DB.nutrition.splice(index,1);
   saveDB(); render();
 }
 
@@ -1897,7 +1906,7 @@ function nutritionFields(entry,prefix){
     <fieldset>
       <legend>Activity & sleep</legend>
       <div class="nutrition-fields">
-        ${field('steps','steps','Steps','')}
+        ${androidSteps() ? '' : field('steps','steps','Steps','')}
         ${field('sleep','sleep','Sleep','hours',true)}
       </div>
     </fieldset>
@@ -1919,6 +1928,7 @@ function saveQuickNutrition(existingId,prefix='nu'){
   if(date>todayStr())return alert('Choose today or an earlier date.');
   const data={};
   for(const key of Object.keys(metrics)){
+    if(key==='steps' && androidSteps())continue;
     const field=byId(`${prefix}-${{calories:'cal',protein:'pro'}[key]||key}`);
     const value=field.value;
     if(field.validity.badInput||+value<0||(key==='steps'&&!Number.isSafeInteger(+value)))return alert('Check '+key+'.');
@@ -1928,6 +1938,11 @@ function saveQuickNutrition(existingId,prefix='nu'){
   let idx = existingId ? DB.nutrition.findIndex(n=>n.id===existingId) : DB.nutrition.findIndex(n=>n.date===date);
   if(!existingId && date!==todayStr() && idx>=0 && !confirm('Replace the existing nutrition entry for this date?'))return;
   const entry = { id: idx>=0?DB.nutrition[idx].id:uid(), date, ...data };
+  if(androidSteps() && idx>=0){
+    const previous = DB.nutrition[idx];
+    if(previous.date===date) entry.steps = previous.steps;
+    else if(previous.steps!=null) DB.nutrition.push({id:uid(),date:previous.date,steps:previous.steps});
+  }
   if(idx>=0) DB.nutrition[idx]=entry; else DB.nutrition.push(entry);
   if(prefix==='nutrition') route.params.savedNutritionDate=date;
   else closeSheet();
@@ -2081,6 +2096,7 @@ function saveCheckin(){
 <button hidden id="undo" class="chip active" onclick="undoDelete()">Undo deletion</button>
 <script src="./rotation.js"></script>
 <script src="./journal.js"></script>
+<script src="./native-steps.js"></script>
 <script src="./steps.js"></script>
 <script>
 async function init(){
@@ -2100,10 +2116,11 @@ async function init(){
   setTheme();
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(DB.settings.theme==='system'){ setTheme(); render(); } });
   render();
+  initNativeSteps();
 }
 init();
 
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator && !androidSteps()){
   window.addEventListener('load', ()=>{
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   });

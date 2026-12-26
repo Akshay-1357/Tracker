@@ -1,0 +1,5 @@
+node_modules/
+android-web/
+.android-sdk/
+.gradle-home/
+/android/.idea/

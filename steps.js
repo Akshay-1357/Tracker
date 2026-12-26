@@ -20,7 +20,7 @@ function renderStepsSummary(date){
     <span class="steps-summary-icon">${STEPS_ICON}</span>
     <span class="steps-summary-text">
       <span class="card-title">Steps today</span>
-      <span class="stat-value">${count===null ? 'Log steps' : stepCountText(count)}</span>
+      <span class="stat-value">${count!==null ? stepCountText(count) : androidSteps() ? '—' : 'Log steps'}</span>
       ${goal ? `<span class="stat-sub">${stepCountText(goal)} step goal</span>` : ''}
     </span>
     <span aria-hidden="true">${ICONS.chev}</span>
@@ -47,10 +47,9 @@ function renderSteps(){
         </div>
       </div>
       <p class="steps-note stat-sub">${goalStatus}</p>
-      <div class="btn-row" style="margin-top:16px">
-        <button id="steps-log-button" class="btn btn-primary" onclick="editSteps()">${count===null?'Log steps':'Edit steps'}</button>
-      </div>
-      <p class="steps-note stat-sub">Automatic tracking is planned for Android.</p>
+      ${androidSteps() ? `<div id="steps-native-controls">${renderNativeStepControls()}</div>` : `
+        <button id="steps-log-button" class="btn btn-primary steps-command" onclick="editSteps()">${count===null?'Log steps':'Edit steps'}</button>
+        <p class="steps-note stat-sub">Automatic tracking requires the Android app.</p>`}
     </section>
     ${renderStepsHistory(route.params.stepDays??7,today,goal)}
   </div>`;
@@ -65,6 +64,7 @@ function renderStepsHistory(days,today,goal){
   const peak = Math.max(1,...logged.map(({count})=>count));
   const average = logged.length ? Math.round(logged.reduce((sum,{count})=>sum+count,0)/logged.length) : 0;
   const reached = logged.filter(({count})=>count>=goal).length;
+  const native = androidSteps();
   return `<section class="card" aria-labelledby="steps-history-heading">
     <div class="card-title-row">
       <h2 id="steps-history-heading" class="card-title">Step history</h2>
@@ -81,9 +81,11 @@ function renderStepsHistory(days,today,goal){
       </div>
       <div class="card-title-row stat-sub"><span>${fmtDate(daily[0].date)}</span><span>Today</span></div>
       <ul class="steps-history-list">
-        ${logged.reverse().map(({date,count})=>`<li><button type="button" onclick="editSteps('${date}')">
-          <span>${fmtDate(date)}</span><span>${stepCountText(count)} steps <span aria-hidden="true">${ICONS.chev}</span></span>
-        </button></li>`).join('')}
+        ${logged.reverse().map(({date,count})=>{
+          const values = `<span>${fmtDate(date)}</span><span>${stepCountText(count)} steps${native?'':` <span aria-hidden="true">${ICONS.chev}</span>`}</span>`;
+          return native ? `<li><div class="steps-history-row">${values}</div></li>` :
+            `<li><button type="button" class="steps-history-row" onclick="editSteps('${date}')">${values}</button></li>`;
+        }).join('')}
       </ul>
     ` : '<p class="stat-sub">No steps logged for this period.</p>'}
   </section>`;
@@ -96,6 +98,7 @@ function showStepsPeriod(days){
 }
 
 function editSteps(date=todayStr()){
+  if(androidSteps()) return;
   openSheet(`<div class="sheet-header"><h2>Daily steps</h2><button type="button" class="sheet-close" aria-label="Close" onclick="closeSheet()">${ICONS.close}</button></div>
     <form onsubmit="event.preventDefault();saveSteps()">
       <div class="field">
@@ -120,10 +123,12 @@ function loadStepsField(){
 }
 
 function saveSteps(remove=false){
+  if(androidSteps()) return;
   const dateField = byId('steps-date');
   const countField = byId('steps-count');
   if(!dateField.reportValidity() || (!remove && !countField.reportValidity())) return;
   const date = dateField.value;
+  const count = countField.valueAsNumber;
   const index = DB.nutrition.findIndex(entry=>entry.date===date);
   const entry = DB.nutrition[index];
   if(remove){
@@ -132,9 +137,9 @@ function saveSteps(remove=false){
     delete entry.steps;
     if(Object.keys(metrics).every(key=>entry[key]==null)) DB.nutrition.splice(index,1);
   }else if(entry){
-    entry.steps = countField.valueAsNumber;
+    entry.steps = count;
   }else{
-    DB.nutrition.push({id:uid(),date,steps:countField.valueAsNumber});
+    DB.nutrition.push({id:uid(),date,steps:count});
   }
   saveDB();
   closeSheet();

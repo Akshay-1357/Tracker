@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FORM</string>
+    <string name="title_activity_main">FORM</string>
+    <string name="package_name">com.akshay1357.form</string>
+    <string name="custom_url_scheme">com.akshay1357.form</string>
+    <string name="step_channel">FORM step tracking</string>
+    <string name="step_tracking">Counting steps</string>
+    <string name="step_paused">Tracking paused</string>
+    <string name="step_pause">Pause</string>
+    <string name="step_resume">Resume</string>
+</resources>
